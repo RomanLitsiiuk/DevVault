@@ -7,6 +7,8 @@ export type EnvironmentSummary = {
   createdAt: number | null
 }
 
+type EnvironmentDetails = EnvironmentSummary & Pick<EnvironmentDraft, 'variables'>
+
 type CreateEnvironment = { id: string; draft: EnvironmentDraft }
 
 export class CreateConflictError extends Error {}
@@ -15,6 +17,7 @@ declare global {
   interface Window {
     vault?: {
       listEnvironments: () => Promise<EnvironmentSummary[]>
+      getEnvironment: (entryId: string) => Promise<EnvironmentDetails | null>
       createEnvironment: (
         request: CreateEnvironment
       ) => Promise<EnvironmentSummary | { conflict: true }>
@@ -30,6 +33,7 @@ const getVault = () => {
 
 export const vaultApi = {
   listEnvironments: () => getVault().listEnvironments(),
+  getEnvironment: (entryId: string) => getVault().getEnvironment(entryId),
   createEnvironment: async (request: CreateEnvironment) => {
     const result = await getVault().createEnvironment(request)
     if ('conflict' in result) throw new CreateConflictError()

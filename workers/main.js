@@ -80,6 +80,8 @@ pipe.on('data', async (data) => {
 
       if (action === 'list') {
         value = await vault.list()
+      } else if (action === 'get') {
+        value = await vault.get(payload)
       } else if (action === 'create') {
         value = await vault.create(payload)
       } else {

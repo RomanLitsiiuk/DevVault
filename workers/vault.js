@@ -67,6 +67,23 @@ module.exports = function createVault(directory) {
   }
 
   return {
+    async get(id) {
+      if (typeof id !== 'string' || !entryIdPattern.test(id)) {
+        return null
+      }
+
+      await vault.ready()
+
+      const record = await vault.get(recordPrefix + id)
+
+      if (!record) {
+        return null
+      }
+
+      const { name, label, variables, createdAt = null } = JSON.parse(record.value)
+
+      return { id, name, label, variables, createdAt }
+    },
     async list() {
       await vault.ready()
       const entries = []

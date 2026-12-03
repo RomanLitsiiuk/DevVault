@@ -33,7 +33,7 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
 - OTA messages are plain UTF-8 strings in FramedStream frames. Vault calls use
   separate `vault:request ` and `vault:response ` prefixes with JSON and a request
   ID. Main resolves each vault response through the calling IPC invocation.
-  The preload exposes the list and create operations as `window.vault`.
+  The preload exposes list, get, and create operations as `window.vault`.
   The create form keeps a separate entry ID across retries. The worker serializes
   creates and returns the saved summary when the same draft already exists.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
@@ -45,7 +45,8 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   `pear-runtime/next/<length>.<fork>/` (wiped on every updates-enabled launch),
   `app-storage/vault/` (a separate Corestore for local Autopass entries). List
   responses contain entry IDs, names, labels, and creation timestamps. Variable values stay in the
-  worker during listing.
+  worker during listing. A get response carries the variables for one entry
+  through the calling IPC invocation.
 - **A stall is usually the network, not the code, and the two look identical.** An
   update that never arrives, or a peer that never connects, most often means this
   machine is unreachable: `pear seed <link> --json` prints `firewalled` and

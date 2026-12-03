@@ -64,5 +64,6 @@ function requestVault(pipe, action, payload) {
 
 module.exports = function registerVaultIPC(getPipe) {
   ipcMain.handle('vault:list', () => requestVault(getPipe(), 'list'))
+  ipcMain.handle('vault:get', (_event, entryId) => requestVault(getPipe(), 'get', entryId))
   ipcMain.handle('vault:create', (_event, request) => requestVault(getPipe(), 'create', request))
 }

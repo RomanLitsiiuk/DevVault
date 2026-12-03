@@ -1,7 +1,8 @@
 import { useParams } from 'react-router-dom'
 import styled from 'styled-components'
 
-import { useEnvironments } from '../../features/vault/api/queries'
+import { useEnvironment } from '../../features/vault/api/queries'
+import { ErrorPill } from '../../shared/components'
 import { colors, spacing, typography } from '../../styles'
 
 const Page = styled.section`
@@ -20,20 +21,20 @@ const Label = styled.p`
 const EntryDetailsPage = () => {
   const { entryId } = useParams()
 
-  const { data: entries, isPending, isError } = useEnvironments()
+  const { data: entry, isPending, isError, refetch } = useEnvironment(entryId)
 
-  const entry = entries?.find(({ id }) => id === entryId)
+  if (isPending) return <Page role='status'>Loading environment…</Page>
 
-  if (!entry) {
+  if (isError && !entry) {
     return (
       <Page>
-        {isPending
-          ? 'Loading environment…'
-          : isError
-            ? 'Could not load environment.'
-            : 'Environment not found.'}
+        <ErrorPill message='Could not load environment.' onRetry={() => void refetch()} />
       </Page>
     )
+  }
+
+  if (!entry) {
+    return <Page>Environment not found.</Page>
   }
 
   return (
