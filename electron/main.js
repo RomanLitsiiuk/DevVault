@@ -110,7 +110,14 @@ function getWorker(specifier) {
     sendToAll('pear:worker:stderr:' + specifier, data)
   }
   function sendWorkerIPC(data) {
-    if (!data.toString().startsWith('vault:response ')) {
+    const message = data.toString()
+
+    if (specifier === mainWorkerSpecifier && message === 'vault:changed') {
+      sendToAll('vault:changed')
+      return
+    }
+
+    if (!message.startsWith('vault:response ')) {
       sendToAll('pear:worker:ipc:' + specifier, data)
     }
   }

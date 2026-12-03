@@ -40,6 +40,8 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   the editor's starting revision before replacing an entry.
   Deletes use the same queue. Retrying deletion of an already removed entry succeeds.
   Autopass `update` events emit a separate `vault:changed` frame without entry data.
+  Main forwards it on a dedicated IPC channel, and `window.vault.onChanged`
+  subscribes with a callback and returns a cleanup function.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
 - Worker logs, exit notifications, and unsolicited frames such as `vault:changed`

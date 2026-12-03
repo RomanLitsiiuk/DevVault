@@ -42,5 +42,10 @@ contextBridge.exposeInMainWorld('vault', {
   getEnvironment: (entryId) => ipcRenderer.invoke('vault:get', entryId),
   createEnvironment: (request) => ipcRenderer.invoke('vault:create', request),
   updateEnvironment: (request) => ipcRenderer.invoke('vault:update', request),
-  deleteEnvironment: (entryId) => ipcRenderer.invoke('vault:delete', entryId)
+  deleteEnvironment: (entryId) => ipcRenderer.invoke('vault:delete', entryId),
+  onChanged: (listener) => {
+    const notify = () => listener()
+    ipcRenderer.on('vault:changed', notify)
+    return () => ipcRenderer.removeListener('vault:changed', notify)
+  }
 })

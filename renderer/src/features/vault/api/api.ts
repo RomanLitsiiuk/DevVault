@@ -35,6 +35,7 @@ declare global {
       listEnvironments: () => Promise<EnvironmentSummary[]>
       getEnvironment: (entryId: string) => Promise<EnvironmentDetails | null>
       deleteEnvironment: (entryId: string) => Promise<void>
+      onChanged: (listener: () => void) => () => void
       createEnvironment: (
         request: CreateEnvironment
       ) => Promise<EnvironmentSummary | { conflict: true }>
