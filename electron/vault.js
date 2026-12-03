@@ -1,5 +1,7 @@
 const { randomUUID } = require('node:crypto')
-const { ipcMain } = require('electron')
+const { BrowserWindow, ipcMain } = require('electron')
+
+const exportEnvironment = require('./exportEnvironment')
 
 const responsePrefix = 'vault:response '
 
@@ -68,4 +70,23 @@ module.exports = function registerVaultIPC(getPipe) {
   ipcMain.handle('vault:create', (_event, request) => requestVault(getPipe(), 'create', request))
   ipcMain.handle('vault:update', (_event, request) => requestVault(getPipe(), 'update', request))
   ipcMain.handle('vault:delete', (_event, entryId) => requestVault(getPipe(), 'delete', entryId))
+  ipcMain.handle('vault:export-env', async (event, entryId) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+
+    if (!window || event.senderFrame !== event.sender.mainFrame || typeof entryId !== 'string') {
+      throw new Error('Invalid environment export request.')
+    }
+
+    const entry = await requestVault(getPipe(), 'get', entryId)
+
+    if (!entry) return { status: 'missing' }
+
+    if (window.isDestroyed()) return { status: 'canceled' }
+
+    try {
+      return await exportEnvironment(window, entry.variables)
+    } catch {
+      throw new Error('Could not export the environment.')
+    }
+  })
 }

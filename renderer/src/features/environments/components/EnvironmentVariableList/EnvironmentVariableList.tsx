@@ -1,9 +1,11 @@
-import { Search } from 'lucide-react'
+import { Download, Search } from 'lucide-react'
 import { useId, useState } from 'react'
+import { toast } from 'sonner'
 import styled from 'styled-components'
 
-import { Input } from '../../../../shared/components'
+import { Button, ErrorPill, Input } from '../../../../shared/components'
 import { borderWidths, colors, radii, sizes, spacing, typography } from '../../../../styles'
+import { vaultApi } from '../../../vault/api/api'
 import EnvironmentVariableListItem from '../EnvironmentVariableListItem/EnvironmentVariableListItem'
 
 const Section = styled.section`
@@ -17,6 +19,14 @@ const Title = styled.h2`
   margin: 0;
   font-size: ${typography.fontSize.lg};
   font-weight: ${typography.fontWeight.semibold};
+`
+
+const Header = styled.header`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${spacing.s};
 `
 
 const Panel = styled.div`
@@ -57,18 +67,47 @@ const EmptyMessage = styled.p`
 `
 
 type Props = {
+  entryId: string
   variables: { name: string; value: string }[]
 }
 
-const EnvironmentVariableList = ({ variables }: Props) => {
+const EnvironmentVariableList = ({ entryId, variables }: Props) => {
   const headingId = useId()
   const [search, setSearch] = useState('')
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
   const query = search.trim().toLowerCase()
   const matches = variables.filter(({ name }) => name.toLowerCase().includes(query))
 
+  const exportEnv = async () => {
+    setExporting(true)
+    setExportError('')
+    try {
+      const result = await vaultApi.exportEnvironment(entryId)
+      if (result.status === 'saved') toast.success('.env file exported')
+      if (result.status === 'missing') setExportError('This environment was removed.')
+      if (result.status === 'unsupported-value') {
+        setExportError(
+          `${result.name} cannot be written to a .env file without changing its value.`
+        )
+      }
+    } catch {
+      setExportError('Could not export the .env file. Try again.')
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
     <Section aria-labelledby={headingId}>
-      <Title id={headingId}>Variables</Title>
+      <Header>
+        <Title id={headingId}>Variables</Title>
+        <Button type='button' onClick={() => void exportEnv()} disabled={exporting}>
+          <Download size={sizes.icon.sm} aria-hidden='true' />
+          {exporting ? 'Exporting…' : 'Export .env'}
+        </Button>
+      </Header>
+      {exportError && <ErrorPill message={exportError} />}
       {variables.length > 0 && (
         <Input
           type='search'

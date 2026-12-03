@@ -155,7 +155,7 @@ const EntryDetailsPage = () => {
           </span>
         </Metadata>
       </Heading>
-      <EnvironmentVariableList key={entry.id} variables={entry.variables} />
+      <EnvironmentVariableList key={entry.id} entryId={entry.id} variables={entry.variables} />
       {confirmDelete && (
         <DeleteEnvironmentDialog
           name={entry.name}

@@ -4,7 +4,7 @@
 > worker spawn, IPC, or startup crashes. Only non-obvious, code-verified facts —
 > the code is the reference for everything else. Index: [AGENTS.md](../AGENTS.md).
 
-Renderer (sandboxed) ↔ `window.bridge` (Electron IPC) ↔ main (broker only) ↔ fd-3
+Renderer (sandboxed) ↔ Electron IPC ↔ main ↔ fd-3
 FramedStream pipe ↔ Bare worker (`hello-pear-worker`: swarm + corestore + updater).
 The code is small — read it for the wiring; below are only the non-obvious facts.
 
@@ -44,6 +44,11 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   subscribes with a callback and returns a cleanup function.
   The renderer's query provider uses one subscription to refresh active vault
   queries, including list and entry details.
+  `window.vault.exportEnvironment` sends the entry ID to main. Main reads saved
+  variables from the worker and writes the .env to the path chosen in the native save dialog.
+  Export checks that Node's dotenv parser reads back every saved value. The
+  Mac App Store build writes directly to the selected file because the sandbox
+  grants access to that file.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
 - Worker logs, exit notifications, and unsolicited frames such as `vault:changed`

@@ -16,6 +16,8 @@ export type EnvironmentDetails = EnvironmentRevision & Pick<EnvironmentDraft, 'v
 type CreateEnvironment = { id: string; draft: EnvironmentDraft }
 type UpdateEnvironment = CreateEnvironment & { expectedUpdatedAt: number | null }
 type UpdateFailure = 'missing' | 'conflict'
+type EnvironmentExportResult =
+  { status: 'saved' | 'canceled' | 'missing' } | { status: 'unsupported-value'; name: string }
 
 export class CreateConflictError extends Error {}
 
@@ -35,6 +37,7 @@ declare global {
       listEnvironments: () => Promise<EnvironmentSummary[]>
       getEnvironment: (entryId: string) => Promise<EnvironmentDetails | null>
       deleteEnvironment: (entryId: string) => Promise<void>
+      exportEnvironment: (entryId: string) => Promise<EnvironmentExportResult>
       onChanged: (listener: () => void) => () => void
       createEnvironment: (
         request: CreateEnvironment
@@ -56,6 +59,7 @@ export const vaultApi = {
   listEnvironments: () => getVault().listEnvironments(),
   getEnvironment: (entryId: string) => getVault().getEnvironment(entryId),
   deleteEnvironment: (entryId: string) => getVault().deleteEnvironment(entryId),
+  exportEnvironment: (entryId: string) => getVault().exportEnvironment(entryId),
   createEnvironment: async (request: CreateEnvironment) => {
     const result = await getVault().createEnvironment(request)
     if ('conflict' in result) throw new CreateConflictError()
