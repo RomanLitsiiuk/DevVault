@@ -4,7 +4,7 @@ import { useFieldArray, useForm } from 'react-hook-form'
 import { useBlocker } from 'react-router-dom'
 import styled from 'styled-components'
 
-import { Button, Input } from '../../../../shared/components'
+import { Button, ErrorPill, Input } from '../../../../shared/components'
 import { borderWidths, colors, spacing, typography } from '../../../../styles'
 import VariableField from '../VariableField/VariableField'
 import { environmentFormSchema, type EnvironmentDraft } from './environmentFormSchema'
@@ -23,11 +23,6 @@ const Fields = styled.fieldset`
   margin: 0;
   padding: 0;
   border: 0;
-`
-
-const SubmissionError = styled.p`
-  margin: 0;
-  color: ${colors.feedback.error.foreground};
 `
 
 const Field = styled.div`
@@ -126,6 +121,7 @@ const EnvironmentForm = ({
 
   return (
     <Form onSubmit={save} noValidate aria-busy={isSubmitting}>
+      {submitError && <ErrorPill message={submitError} />}
       <Fields disabled={isSubmitting}>
         <Field>
           <label htmlFor={`${formId}-name`}>Environment name</label>
@@ -173,7 +169,6 @@ const EnvironmentForm = ({
           ))}
         </Variables>
       </Fields>
-      {submitError && <SubmissionError role='alert'>{submitError}</SubmissionError>}
       <Footer>
         {blocker.state === 'blocked' ? (
           <>
