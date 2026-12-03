@@ -1,0 +1,8 @@
+{
+  "production": "Production",
+  "development": "Development",
+  "staging": "Staging",
+  "personal": "Personal",
+  "infrastructure": "Infrastructure",
+  "custom": "Custom"
+}

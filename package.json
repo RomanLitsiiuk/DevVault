@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
+    "@radix-ui/react-select": "^2.4.1",
     "@tanstack/react-query": "^5.108.4",
     "autopass": "^3.4.1",
     "bare-path": "^3.1.2",

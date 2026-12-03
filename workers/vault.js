@@ -1,6 +1,8 @@
 const Autopass = require('autopass')
 const Corestore = require('corestore')
 
+const environmentTypes = require('../shared/environment-types.json')
+
 const recordPrefix = 'environment:'
 const entryIdPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
 
@@ -9,6 +11,8 @@ function isEnvironmentDraft(draft) {
     typeof draft?.name !== 'string' ||
     !draft.name.trim() ||
     typeof draft.label !== 'string' ||
+    (draft.type !== undefined &&
+      (typeof draft.type !== 'string' || !Object.hasOwn(environmentTypes, draft.type))) ||
     !Array.isArray(draft.variables)
   ) {
     return false
@@ -44,7 +48,7 @@ module.exports = function createVault(directory) {
     await vault.ready()
 
     const key = recordPrefix + id
-    const { name, label, variables } = draft
+    const { name, label, variables, type = 'custom' } = draft
     const existing = await vault.get(key)
 
     if (existing) {
@@ -52,18 +56,19 @@ module.exports = function createVault(directory) {
       if (
         saved.name !== name ||
         saved.label !== label ||
+        (saved.type ?? 'custom') !== type ||
         JSON.stringify(saved.variables) !== JSON.stringify(variables)
       ) {
         return { conflict: true }
       }
 
-      return { id, name, label, createdAt: saved.createdAt ?? null }
+      return { id, name, label, type, createdAt: saved.createdAt ?? null }
     }
 
     const createdAt = Date.now()
-    await vault.add(key, JSON.stringify({ name, label, variables, createdAt }))
+    await vault.add(key, JSON.stringify({ name, label, variables, type, createdAt }))
 
-    return { id, name, label, createdAt }
+    return { id, name, label, type, createdAt }
   }
 
   return {
@@ -80,9 +85,9 @@ module.exports = function createVault(directory) {
         return null
       }
 
-      const { name, label, variables, createdAt = null } = JSON.parse(record.value)
+      const { name, label, variables, type = 'custom', createdAt = null } = JSON.parse(record.value)
 
-      return { id, name, label, variables, createdAt }
+      return { id, name, label, variables, type, createdAt }
     },
     async list() {
       await vault.ready()
@@ -91,9 +96,9 @@ module.exports = function createVault(directory) {
       for await (const { key, value } of vault.list()) {
         if (!key.startsWith(recordPrefix)) continue
 
-        const { name, label, createdAt = null } = JSON.parse(value)
+        const { name, label, type = 'custom', createdAt = null } = JSON.parse(value)
 
-        entries.push({ id: key.slice(recordPrefix.length), name, label, createdAt })
+        entries.push({ id: key.slice(recordPrefix.length), name, label, type, createdAt })
       }
 
       return entries

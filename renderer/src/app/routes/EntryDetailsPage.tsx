@@ -1,7 +1,11 @@
 import { useParams } from 'react-router-dom'
 import styled from 'styled-components'
 
-import { EnvironmentVariableList } from '../../features/environments/components'
+import {
+  EnvironmentTypeIcon,
+  EnvironmentVariableList
+} from '../../features/environments/components'
+import { environmentTypes } from '../../features/environments/environmentTypes'
 import { useEnvironment } from '../../features/vault/api/queries'
 import { ErrorPill } from '../../shared/components'
 import { colors, spacing, typography } from '../../styles'
@@ -10,12 +14,19 @@ const Page = styled.section`
   padding: ${spacing.xl};
 `
 
+const Heading = styled.header`
+  display: flex;
+  align-items: center;
+  gap: ${spacing.m};
+`
+
 const Title = styled.h1`
   margin: 0;
   font-size: ${typography.fontSize.xl};
 `
 
 const Label = styled.p`
+  margin: 0;
   color: ${colors.text.secondary};
 `
 
@@ -40,8 +51,16 @@ const EntryDetailsPage = () => {
 
   return (
     <Page>
-      <Title>{entry.name}</Title>
-      {entry.label && <Label>{entry.label}</Label>}
+      <Heading>
+        <EnvironmentTypeIcon type={entry.type} />
+        <div>
+          <Title>{entry.name}</Title>
+          <Label>
+            {environmentTypes[entry.type ?? 'custom']}
+            {entry.label && ` · ${entry.label}`}
+          </Label>
+        </div>
+      </Heading>
       <EnvironmentVariableList key={entry.id} variables={entry.variables} />
     </Page>
   )

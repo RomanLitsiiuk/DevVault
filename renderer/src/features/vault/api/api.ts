@@ -1,9 +1,11 @@
 import type { EnvironmentDraft } from '../../environments/components/EnvironmentForm/environmentFormSchema'
+import type { EnvironmentType } from '../../environments/environmentTypes'
 
 export type EnvironmentSummary = {
   id: string
   name: string
   label: string
+  type: EnvironmentType
   createdAt: number | null
 }
 

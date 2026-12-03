@@ -1,8 +1,11 @@
 import { z } from 'zod'
 
+import { isEnvironmentType, type EnvironmentType } from '../../environmentTypes'
+
 export const environmentFormSchema = z.object({
   name: z.string().trim().min(1, 'Enter an environment name.'),
   label: z.string().trim(),
+  type: z.custom<EnvironmentType>(isEnvironmentType, 'Choose an environment type.'),
   variables: z
     .array(
       z.object({

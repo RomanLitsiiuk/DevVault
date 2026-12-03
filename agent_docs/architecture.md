@@ -44,7 +44,7 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   `<tmpdir>/pear/HelloPear`). Inside: `pear-runtime/corestore`,
   `pear-runtime/next/<length>.<fork>/` (wiped on every updates-enabled launch),
   `app-storage/vault/` (a separate Corestore for local Autopass entries). List
-  responses contain entry IDs, names, labels, and creation timestamps. Variable values stay in the
+  responses contain entry IDs, names, labels, types, and creation timestamps. Variable values stay in the
   worker during listing. A get response carries the variables for one entry
   through the calling IPC invocation.
 - **A stall is usually the network, not the code, and the two look identical.** An

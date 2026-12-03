@@ -3,6 +3,7 @@ import styled from 'styled-components'
 
 import { Button } from '../../../../shared/components'
 import { colors, radii, spacing } from '../../../../styles'
+import { EnvironmentTypeIcon } from '../../../environments/components'
 import { useEnvironments } from '../../api/queries'
 
 const List = styled.ul`
@@ -15,7 +16,9 @@ const List = styled.ul`
 
 const EntryLink = styled(NavLink)`
   display: grid;
-  gap: ${spacing.xs};
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: ${spacing.s};
   padding: ${spacing.m};
   border-radius: ${radii.sm};
   color: ${colors.text.primary};
@@ -30,6 +33,11 @@ const EntryLink = styled(NavLink)`
     background: ${colors.background.selected};
     color: ${colors.text.accent};
   }
+`
+
+const EntryText = styled.span`
+  display: grid;
+  gap: ${spacing.xs};
 `
 
 const SecondaryText = styled.span`
@@ -68,11 +76,14 @@ const VaultEntryList = ({ search }: { search: string }) => {
       )}
       {items && (
         <List>
-          {items.map(({ id, name, label }) => (
+          {items.map(({ id, name, label, type }) => (
             <li key={id}>
               <EntryLink to={`/vault/${id}`}>
-                <strong>{name}</strong>
-                {label && <SecondaryText>{label}</SecondaryText>}
+                <EnvironmentTypeIcon type={type} />
+                <EntryText>
+                  <strong>{name}</strong>
+                  {label && <SecondaryText>{label}</SecondaryText>}
+                </EntryText>
               </EntryLink>
             </li>
           ))}

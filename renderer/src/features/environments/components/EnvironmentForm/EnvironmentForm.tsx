@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId, useRef } from 'react'
-import { useFieldArray, useForm } from 'react-hook-form'
+import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { useBlocker } from 'react-router-dom'
 import styled from 'styled-components'
 
 import { Button, ErrorPill, Input } from '../../../../shared/components'
 import { borderWidths, colors, spacing, typography } from '../../../../styles'
+import EnvironmentTypeField from '../EnvironmentTypeField/EnvironmentTypeField'
 import VariableField from '../VariableField/VariableField'
 import { environmentFormSchema, type EnvironmentDraft } from './environmentFormSchema'
 
@@ -66,7 +67,7 @@ const Footer = styled.footer`
   background: ${colors.background.canvas};
 `
 
-const emptyDraft: EnvironmentDraft = { name: '', label: '', variables: [] }
+const emptyDraft: EnvironmentDraft = { name: '', label: '', type: 'custom', variables: [] }
 
 type Props = {
   initialValues?: EnvironmentDraft
@@ -133,12 +134,17 @@ const EnvironmentForm = ({
             error={errors.name?.message}
           />
         </Field>
+        <Controller
+          name='type'
+          control={control}
+          render={({ field }) => <EnvironmentTypeField {...field} disabled={isSubmitting} />}
+        />
         <Field>
           <label htmlFor={`${formId}-label`}>Environment label (optional)</label>
           <Input
             {...register('label')}
             id={`${formId}-label`}
-            placeholder='Development, Staging, Production…'
+            placeholder='e.g. Payments service'
           />
         </Field>
         <Variables aria-labelledby={`${formId}-variables`}>
