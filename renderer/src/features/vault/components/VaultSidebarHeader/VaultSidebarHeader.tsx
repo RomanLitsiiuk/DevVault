@@ -1,5 +1,7 @@
 import { Plus, ShieldCheck } from 'lucide-react'
+import { useMatch, useNavigate } from 'react-router-dom'
 import styled from 'styled-components'
+
 import { colors, radii, sizes, spacing, typography } from '../../../../styles'
 import VaultSearch from '../VaultSearch/VaultSearch'
 
@@ -51,10 +53,12 @@ const AddButton = styled.button`
   border-radius: ${radii.sm};
   background: ${colors.accent.default};
   color: ${colors.text.inverse};
+  cursor: pointer;
 
   &:disabled {
     background: ${colors.accent.subtle};
     color: ${colors.text.secondary};
+    cursor: default;
   }
 `
 
@@ -63,22 +67,36 @@ const AddIcon = styled(Plus)`
   height: ${sizes.icon.sm};
 `
 
-const VaultSidebarHeader = () => (
-  <SidebarHeader>
-    <Brand>
-      <BrandBadge>
-        <BrandIcon aria-hidden='true' />
-      </BrandBadge>
-      DevVault
-    </Brand>
-    <Toolbar>
-      <span>Environments</span>
-      <AddButton type='button' aria-label='Add environment' disabled>
-        <AddIcon aria-hidden='true' />
-      </AddButton>
-    </Toolbar>
-    <VaultSearch />
-  </SidebarHeader>
-)
+const VaultSidebarHeader = () => {
+  const navigate = useNavigate()
+  const isCreating = useMatch('/vault/new') !== null
+
+  const openCreatePage = () => {
+    void navigate('/vault/new', { state: { returnToPrevious: true } })
+  }
+
+  return (
+    <SidebarHeader>
+      <Brand>
+        <BrandBadge>
+          <BrandIcon aria-hidden='true' />
+        </BrandBadge>
+        DevVault
+      </Brand>
+      <Toolbar>
+        <span>Environments</span>
+        <AddButton
+          type='button'
+          aria-label='Add environment'
+          disabled={isCreating}
+          onClick={openCreatePage}
+        >
+          <AddIcon aria-hidden='true' />
+        </AddButton>
+      </Toolbar>
+      <VaultSearch />
+    </SidebarHeader>
+  )
+}
 
 export default VaultSidebarHeader

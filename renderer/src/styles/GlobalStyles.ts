@@ -1,4 +1,5 @@
 import { createGlobalStyle } from 'styled-components'
+
 import { borderWidths, colors, typography } from '.'
 
 export const GlobalStyles = createGlobalStyle`

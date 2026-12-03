@@ -1,10 +1,12 @@
+import { RouterProvider } from 'react-router-dom'
+
 import { GlobalStyles } from '../styles/GlobalStyles'
-import VaultLayout from './layouts/VaultLayout/VaultLayout'
+import { router } from './router'
 
 const App = () => (
   <>
     <GlobalStyles />
-    <VaultLayout />
+    <RouterProvider router={router} />
   </>
 )
 

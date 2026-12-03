@@ -1,4 +1,6 @@
+import { Outlet } from 'react-router-dom'
 import styled from 'styled-components'
+
 import { VaultSidebar } from '../../../features/vault/components'
 import { SIDEBAR_MIN_WIDTH, SIDEBAR_WIDTH } from '../../../styles/constants'
 
@@ -13,7 +15,9 @@ const Layout = styled.div`
 const VaultLayout = () => (
   <Layout>
     <VaultSidebar />
-    <main />
+    <main>
+      <Outlet />
+    </main>
   </Layout>
 )
 

@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react'
 import styled from 'styled-components'
+
 import { borderWidths, colors, radii, sizes, spacing } from '../../../../styles'
 
 const SearchField = styled.div`

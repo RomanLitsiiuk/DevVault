@@ -1,0 +1,20 @@
+import { createMemoryRouter, Navigate } from 'react-router-dom'
+
+import VaultLayout from './layouts/VaultLayout/VaultLayout'
+import CreateEntryPage from './routes/CreateEntryPage'
+
+export const router = createMemoryRouter([
+  {
+    path: '/',
+    element: <Navigate to='/vault' replace />
+  },
+  {
+    path: '/vault',
+    element: <VaultLayout />,
+    children: [
+      { index: true, element: null },
+      { path: 'new', element: <CreateEntryPage /> },
+      { path: ':entryId', element: null }
+    ]
+  }
+])

@@ -1,4 +1,5 @@
 import styled from 'styled-components'
+
 import { borderWidths, colors } from '../../../../styles'
 import VaultSidebarHeader from '../VaultSidebarHeader/VaultSidebarHeader'
 
