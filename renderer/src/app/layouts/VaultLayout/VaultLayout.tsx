@@ -9,15 +9,21 @@ const Layout = styled.div`
   grid-template-columns:
     clamp(${SIDEBAR_MIN_WIDTH}, 35vw, ${SIDEBAR_WIDTH})
     minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+`
+
+const Main = styled.main`
+  overflow: auto;
+  overscroll-behavior: contain;
 `
 
 const VaultLayout = () => (
   <Layout>
     <VaultSidebar />
-    <main>
+    <Main>
       <Outlet />
-    </main>
+    </Main>
   </Layout>
 )
 

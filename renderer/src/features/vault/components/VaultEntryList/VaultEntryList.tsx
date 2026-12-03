@@ -38,8 +38,12 @@ const SecondaryText = styled.span`
 
 const ListArea = styled.div`
   display: grid;
+  align-content: start;
   gap: ${spacing.s};
+  padding-block-end: ${spacing.l};
   padding-inline: ${spacing.l};
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
 `
 
 const VaultEntryList = ({ search }: { search: string }) => {
