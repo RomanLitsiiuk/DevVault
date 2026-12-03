@@ -8,6 +8,10 @@ Renderer (sandboxed) ↔ `window.bridge` (Electron IPC) ↔ main (broker only) �
 FramedStream pipe ↔ Bare worker (`hello-pear-worker`: swarm + corestore + updater).
 The code is small — read it for the wiring; below are only the non-obvious facts.
 
+Forge builds the React renderer into `renderer/dist` before start and package.
+For renderer HMR, run `npm run dev:renderer` and launch Electron with
+`PEAR_DEV_SERVER_URL=http://localhost:5173 npm start`.
+
 - The paparam parse at the top of `electron/main.js` throws on **any** unknown flag
   or positional → packaged app crashes at startup. This also makes Win/Linux deep
   links unreachable (a URL in argv kills the process before the single-instance

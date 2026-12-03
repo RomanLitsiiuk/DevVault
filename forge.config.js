@@ -166,6 +166,10 @@ module.exports = {
   ],
 
   hooks: {
+    generateAssets: async () => {
+      const { build } = await import('vite')
+      await build()
+    },
     readPackageJson: async (forgeConfig, packageJson) => {
       if (process.env.UPGRADE_KEY) {
         packageJson.upgrade = process.env.UPGRADE_KEY

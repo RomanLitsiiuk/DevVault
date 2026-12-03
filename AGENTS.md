@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Holepunch's template for Electron apps with **peer-to-peer OTA updates** (no update
-server). The demo UI is trivial on purpose: the plumbing is the product and forks build
-their app on top of it. Stack: Electron ^40 + Forge ^7.11 (CommonJS), `pear-runtime`
+server). DevVault uses a React renderer built with Vite.
+Stack: Electron ^42 + Forge ^8 (CommonJS), `pear-runtime`
 (worker body in the `hello-pear-worker` package), prettier + lunte.
 [README](README.md) = the human deployment manual (stage → provision → multisig).
 
