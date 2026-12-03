@@ -4,7 +4,8 @@ Holepunch's template for Electron apps with **peer-to-peer OTA updates** (no upd
 server). DevVault uses a React renderer built with Vite.
 Stack: Electron ^42 + Forge ^8 (CommonJS), `pear-runtime`
 (worker body in the `hello-pear-worker` package), prettier + lunte.
-[README](README.md) = the human deployment manual (stage → provision → multisig).
+[README](README.md) = reviewer setup and demo. [Pear deployment reference](PEAR_DEPLOYMENT.md)
+covers stage, provision, and multisig.
 
 Key fact: **the OTA updater does not run in Electron.** `electron/main.js` only
 spawns a Bare sidecar (`workers/main.js`) and pipes bytes; the updater lives in the
@@ -20,18 +21,13 @@ npm start -- --updates               # dev + update download (apply can't work i
 npm start -- --storage <dir>         # second instance / custom storage
 npm run lint                         # prettier --check . && lunte  (= CI)
 npm run format                       # prettier --write . && lunte --fix
-npm run package                      # → out/HelloPear-<platform>-<arch>/
+npm run package                      # → out/DevVault-<platform>-<arch>/
 npm run make                         # → installers in out/make/
 ```
 
-`start`/`package`/`make` all fail at the forge gate until `package.json#upgrade`
-holds a real key (`pear touch`) or `UPGRADE_KEY` is set — the committed value is a
-placeholder. `UPGRADE_KEY` only helps the gate and _packaged_ builds (the hook
-rewrites the packaged `package.json`); in dev the running app reads the committed
-file, so with the placeholder on disk `npm start` opens the window but the worker
-dies on the invalid link at boot (`--no-updates` doesn't prevent this — the
-updater parses the link in its constructor). A working dev run needs a
-well-formed key committed.
+Forge validates `package.json#upgrade` when running start, package, or make.
+`UPGRADE_KEY` overrides the packaged metadata. Dev runs read the repository's
+`package.json`, and the worker parses its upgrade link even with updates disabled.
 
 ## Contracts: editing one side breaks the other, often silently
 

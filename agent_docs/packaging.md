@@ -14,7 +14,7 @@
   across builds or Windows rejects OTA updates. Rebrand fields appear in several
   places; only Version is auto-synced.
 - macOS signing activates only when `MAC_CODESIGN_IDENTITY` is set
-  (+ `KEYCHAIN_PROFILE` for notarization). The `APPLE_*` vars in the README are
+  (+ `KEYCHAIN_PROFILE` for notarization). The `APPLE_*` vars in the [deployment reference](../PEAR_DEPLOYMENT.md) are
   consumed by the CI action, **not** by `forge.config.js`.
 - The snap maker force-sets `base: core24`, strict confinement, name/version and
   the app command (`HelloPear --no-sandbox`) **after** merging config — overriding

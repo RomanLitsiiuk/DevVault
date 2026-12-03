@@ -66,7 +66,7 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   are broadcast to all windows.
   A new vault request can start a worker after the previous instance exits.
 - Per-platform storage dir is chosen in `getWorker()` (dev:
-  `<tmpdir>/pear/HelloPear`). Inside: `pear-runtime/corestore`,
+  `<tmpdir>/pear/DevVault`). Inside: `pear-runtime/corestore`,
   `pear-runtime/next/<length>.<fork>/` (wiped on every updates-enabled launch),
   `app-storage/vault/` (a separate Corestore for Autopass entries and pairing state). List
   responses contain entry IDs, names, labels, types, and creation timestamps. Variable values stay in the
