@@ -4,6 +4,7 @@ export type EnvironmentSummary = {
   id: string
   name: string
   label: string
+  createdAt: number | null
 }
 
 declare global {

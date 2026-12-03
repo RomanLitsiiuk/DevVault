@@ -42,9 +42,9 @@ module.exports = function createVault(directory) {
       for await (const { key, value } of vault.list()) {
         if (!key.startsWith(recordPrefix)) continue
 
-        const { name, label } = JSON.parse(value)
+        const { name, label, createdAt = null } = JSON.parse(value)
 
-        entries.push({ id: key.slice(recordPrefix.length), name, label })
+        entries.push({ id: key.slice(recordPrefix.length), name, label, createdAt })
       }
 
       return entries
@@ -55,10 +55,11 @@ module.exports = function createVault(directory) {
       await vault.ready()
 
       const { name, label, variables } = draft
+      const createdAt = Date.now()
 
-      await vault.add(recordPrefix + id, JSON.stringify({ name, label, variables }))
+      await vault.add(recordPrefix + id, JSON.stringify({ name, label, variables, createdAt }))
 
-      return { id, name, label }
+      return { id, name, label, createdAt }
     },
     async close() {
       try {

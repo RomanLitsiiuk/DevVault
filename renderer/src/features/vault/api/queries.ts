@@ -1,10 +1,17 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 
-import { vaultApi } from './api'
+import { vaultApi, type EnvironmentSummary } from './api'
+
+const sortEnvironments = (entries: EnvironmentSummary[]) =>
+  [...entries].sort(
+    (left, right) =>
+      (right.createdAt ?? 0) - (left.createdAt ?? 0) || left.id.localeCompare(right.id)
+  )
 
 export const environmentsQuery = queryOptions({
   queryKey: ['vault', 'environments'],
   queryFn: vaultApi.listEnvironments,
+  select: sortEnvironments,
   staleTime: 30_000,
   retry: false
 })

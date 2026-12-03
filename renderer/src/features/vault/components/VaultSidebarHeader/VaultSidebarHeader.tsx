@@ -35,19 +35,17 @@ const BrandIcon = styled(ShieldCheck)`
 `
 
 const Toolbar = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  color: ${colors.text.secondary};
-  font-size: ${typography.fontSize.sm};
-  font-weight: ${typography.fontWeight.medium};
+  gap: ${spacing.s};
 `
 
 const AddButton = styled.button`
   display: grid;
   place-items: center;
-  width: ${sizes.control.sm};
-  height: ${sizes.control.sm};
+  width: ${sizes.control.md};
+  height: ${sizes.control.md};
   padding: 0;
   border: 0;
   border-radius: ${radii.sm};
@@ -89,7 +87,7 @@ const VaultSidebarHeader = ({ search, onSearchChange }: Props) => {
         DevVault
       </Brand>
       <Toolbar>
-        <span>Environments</span>
+        <VaultSearch query={search} onQueryChange={onSearchChange} />
         <AddButton
           type='button'
           aria-label='Add environment'
@@ -99,7 +97,6 @@ const VaultSidebarHeader = ({ search, onSearchChange }: Props) => {
           <AddIcon aria-hidden='true' />
         </AddButton>
       </Toolbar>
-      <VaultSearch query={search} onQueryChange={onSearchChange} />
     </SidebarHeader>
   )
 }
