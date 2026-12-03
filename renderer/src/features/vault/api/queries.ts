@@ -19,11 +19,13 @@ export const environmentsQuery = queryOptions({
 
 export const useEnvironments = () => useQuery(environmentsQuery)
 
-export const useEnvironment = (entryId: string | undefined) =>
-  useQuery({
+export const environmentQuery = (entryId: string | undefined) =>
+  queryOptions({
     queryKey: ['vault', 'environment', entryId],
     queryFn: () => (entryId ? vaultApi.getEnvironment(entryId) : null),
     gcTime: 0,
     networkMode: 'always',
     retry: false
   })
+
+export const useEnvironment = (entryId: string | undefined) => useQuery(environmentQuery(entryId))

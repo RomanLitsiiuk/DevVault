@@ -33,9 +33,11 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
 - OTA messages are plain UTF-8 strings in FramedStream frames. Vault calls use
   separate `vault:request ` and `vault:response ` prefixes with JSON and a request
   ID. Main resolves each vault response through the calling IPC invocation.
-  The preload exposes list, get, and create operations as `window.vault`.
+  The preload exposes list, get, create, and update operations as `window.vault`.
   The create form keeps a separate entry ID across retries. The worker serializes
   creates and returns the saved summary when the same draft already exists.
+  Update writes use the same queue and compare the saved update timestamp with
+  the editor's starting revision before replacing an entry.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
 - Worker logs, exit notifications, and OTA messages are broadcast to all windows.

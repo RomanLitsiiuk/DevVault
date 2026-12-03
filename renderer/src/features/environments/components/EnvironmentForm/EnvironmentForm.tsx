@@ -67,26 +67,39 @@ const Footer = styled.footer`
   background: ${colors.background.canvas};
 `
 
+const SubmitButton = styled(Button)`
+  border-color: ${colors.accent.default};
+  background: ${colors.accent.default};
+  color: ${colors.text.inverse};
+
+  &:hover:not(:disabled) {
+    background: ${colors.accent.hover};
+  }
+
+  &:disabled {
+    border-color: ${colors.border.default};
+    background: ${colors.background.surface};
+    color: ${colors.text.secondary};
+    cursor: default;
+  }
+`
+
 const emptyDraft: EnvironmentDraft = { name: '', label: '', type: 'custom', variables: [] }
 
 type Props = {
   initialValues?: EnvironmentDraft
   onCancel: () => void
-  submitLabel?: string
-  submission?: {
+  submission: {
+    label: string
     save: (draft: EnvironmentDraft) => Promise<string | undefined>
     onSaved: (id: string) => void
     pendingLabel: string
+    requireChanges?: boolean
     error?: string
   }
 }
 
-const EnvironmentForm = ({
-  initialValues = emptyDraft,
-  onCancel,
-  submitLabel = 'Create',
-  submission
-}: Props) => {
+const EnvironmentForm = ({ initialValues = emptyDraft, onCancel, submission }: Props) => {
   const formId = useId()
 
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
@@ -107,11 +120,12 @@ const EnvironmentForm = ({
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'variables' })
+  const canSubmit = !isSubmitting && (!submission.requireChanges || isDirty)
 
   const blocker = useBlocker(() => !allowNavigation.current && isDirty)
 
   const save = handleSubmit(async (draft) => {
-    if (!submission) return
+    if (submission.requireChanges && !isDirty) return
 
     const id = await submission.save(draft)
     if (!id) return
@@ -126,12 +140,8 @@ const EnvironmentForm = ({
   }
 
   return (
-    <Form
-      onSubmit={submission ? save : (event) => event.preventDefault()}
-      noValidate
-      aria-busy={isSubmitting}
-    >
-      {submission?.error && <ErrorPill message={submission.error} />}
+    <Form onSubmit={save} noValidate aria-busy={isSubmitting}>
+      {submission.error && <ErrorPill message={submission.error} />}
       <Fields disabled={isSubmitting}>
         <Field>
           <label htmlFor={`${formId}-name`}>Environment name</label>
@@ -205,9 +215,9 @@ const EnvironmentForm = ({
             <Button ref={cancelButtonRef} type='button' onClick={onCancel} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button type='submit' disabled={!submission || isSubmitting}>
-              {isSubmitting ? submission?.pendingLabel : submitLabel}
-            </Button>
+            <SubmitButton type='submit' disabled={!canSubmit}>
+              {isSubmitting ? submission.pendingLabel : submission.label}
+            </SubmitButton>
           </>
         )}
       </Footer>

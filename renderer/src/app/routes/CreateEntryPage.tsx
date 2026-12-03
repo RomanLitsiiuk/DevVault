@@ -55,6 +55,7 @@ const CreateEntryPage = () => {
       <EnvironmentForm
         onCancel={cancel}
         submission={{
+          label: 'Create',
           save: submit,
           onSaved: (id) => void navigate(`/vault/${id}`, { replace: true }),
           pendingLabel: 'Creating…',

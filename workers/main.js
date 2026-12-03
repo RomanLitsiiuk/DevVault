@@ -84,6 +84,8 @@ pipe.on('data', async (data) => {
         value = await vault.get(payload)
       } else if (action === 'create') {
         value = await vault.create(payload)
+      } else if (action === 'update') {
+        value = await vault.update(payload)
       } else {
         throw new Error('Unknown vault action')
       }

@@ -90,7 +90,8 @@ const EntryDetailsPage = () => {
     return <Page>Environment not found.</Page>
   }
 
-  const updatedAt = entry.createdAt === null ? null : new Date(entry.createdAt)
+  const timestamp = entry.updatedAt ?? entry.createdAt
+  const updatedAt = timestamp === null ? null : new Date(timestamp)
   const count = entry.variables.length
   const type = entry.type ?? 'custom'
 

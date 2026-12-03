@@ -35,10 +35,25 @@ function isEnvironmentDraft(draft) {
   return true
 }
 
+function matchesDraft(saved, { name, label, variables, type = 'custom' }) {
+  return (
+    saved.name === name &&
+    saved.label === label &&
+    (saved.type ?? 'custom') === type &&
+    JSON.stringify(saved.variables) === JSON.stringify(variables)
+  )
+}
+
 module.exports = function createVault(directory) {
   const store = new Corestore(directory)
   const vault = new Autopass(store, { replicate: false })
   let pendingWrite = Promise.resolve()
+
+  function queueWrite(write) {
+    const result = pendingWrite.then(write)
+    pendingWrite = result.catch(() => {})
+    return result
+  }
 
   async function create({ id, draft } = {}) {
     if (typeof id !== 'string' || !entryIdPattern.test(id) || !isEnvironmentDraft(draft)) {
@@ -53,12 +68,7 @@ module.exports = function createVault(directory) {
 
     if (existing) {
       const saved = JSON.parse(existing.value)
-      if (
-        saved.name !== name ||
-        saved.label !== label ||
-        (saved.type ?? 'custom') !== type ||
-        JSON.stringify(saved.variables) !== JSON.stringify(variables)
-      ) {
+      if (!matchesDraft(saved, draft)) {
         return { conflict: true }
       }
 
@@ -69,6 +79,36 @@ module.exports = function createVault(directory) {
     await vault.add(key, JSON.stringify({ name, label, variables, type, createdAt }))
 
     return { id, name, label, type, createdAt }
+  }
+
+  async function update({ id, draft, expectedUpdatedAt } = {}) {
+    if (
+      typeof id !== 'string' ||
+      !entryIdPattern.test(id) ||
+      !isEnvironmentDraft(draft) ||
+      (expectedUpdatedAt !== null && !Number.isSafeInteger(expectedUpdatedAt))
+    ) {
+      throw new Error('Invalid environment update')
+    }
+
+    await vault.ready()
+
+    const key = recordPrefix + id
+    const existing = await vault.get(key)
+    if (!existing) return { error: 'missing' }
+
+    const saved = JSON.parse(existing.value)
+    const { createdAt = null, updatedAt = null } = saved
+    const { name, label, variables, type = 'custom' } = draft
+
+    if (matchesDraft(saved, draft)) return { id, name, label, type, createdAt, updatedAt }
+    if (updatedAt !== expectedUpdatedAt) return { error: 'conflict' }
+
+    const nextUpdatedAt = Math.max(Date.now(), (updatedAt ?? createdAt ?? 0) + 1)
+    const value = { ...saved, name, label, variables, type, updatedAt: nextUpdatedAt }
+    await vault.add(key, JSON.stringify(value), existing.file)
+
+    return { id, name, label, type, createdAt, updatedAt: nextUpdatedAt }
   }
 
   return {
@@ -85,9 +125,16 @@ module.exports = function createVault(directory) {
         return null
       }
 
-      const { name, label, variables, type = 'custom', createdAt = null } = JSON.parse(record.value)
+      const {
+        name,
+        label,
+        variables,
+        type = 'custom',
+        createdAt = null,
+        updatedAt = null
+      } = JSON.parse(record.value)
 
-      return { id, name, label, variables, type, createdAt }
+      return { id, name, label, variables, type, createdAt, updatedAt }
     },
     async list() {
       await vault.ready()
@@ -103,11 +150,8 @@ module.exports = function createVault(directory) {
 
       return entries
     },
-    create(request) {
-      const result = pendingWrite.then(() => create(request))
-      pendingWrite = result.catch(() => {})
-      return result
-    },
+    create: (request) => queueWrite(() => create(request)),
+    update: (request) => queueWrite(() => update(request)),
     async close() {
       try {
         await pendingWrite

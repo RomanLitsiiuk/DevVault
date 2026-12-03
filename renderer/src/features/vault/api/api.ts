@@ -9,11 +9,25 @@ export type EnvironmentSummary = {
   createdAt: number | null
 }
 
-type EnvironmentDetails = EnvironmentSummary & Pick<EnvironmentDraft, 'variables'>
+type EnvironmentRevision = EnvironmentSummary & { updatedAt: number | null }
+
+export type EnvironmentDetails = EnvironmentRevision & Pick<EnvironmentDraft, 'variables'>
 
 type CreateEnvironment = { id: string; draft: EnvironmentDraft }
+type UpdateEnvironment = CreateEnvironment & { expectedUpdatedAt: number | null }
+type UpdateFailure = 'missing' | 'conflict'
 
 export class CreateConflictError extends Error {}
+
+export class UpdateEnvironmentError extends Error {
+  constructor(reason: UpdateFailure) {
+    super(
+      reason === 'missing'
+        ? 'This environment was removed. Your edits are still here.'
+        : 'This environment changed since you opened it. Your edits are still here.'
+    )
+  }
+}
 
 declare global {
   interface Window {
@@ -23,6 +37,9 @@ declare global {
       createEnvironment: (
         request: CreateEnvironment
       ) => Promise<EnvironmentSummary | { conflict: true }>
+      updateEnvironment: (
+        request: UpdateEnvironment
+      ) => Promise<EnvironmentRevision | { error: UpdateFailure }>
     }
   }
 }
@@ -39,6 +56,12 @@ export const vaultApi = {
   createEnvironment: async (request: CreateEnvironment) => {
     const result = await getVault().createEnvironment(request)
     if ('conflict' in result) throw new CreateConflictError()
+
+    return result
+  },
+  updateEnvironment: async (request: UpdateEnvironment) => {
+    const result = await getVault().updateEnvironment(request)
+    if ('error' in result) throw new UpdateEnvironmentError(result.error)
 
     return result
   }
