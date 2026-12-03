@@ -27,16 +27,20 @@ const EmptyMessage = styled.p`
   color: ${colors.text.secondary};
 `
 
-const EnvironmentVariableList = ({ names }: { names: string[] }) => {
+type Props = {
+  variables: { name: string; value: string }[]
+}
+
+const EnvironmentVariableList = ({ variables }: Props) => {
   const headingId = useId()
 
   return (
     <Section aria-labelledby={headingId}>
       <Title id={headingId}>Variables</Title>
-      {names.length ? (
+      {variables.length ? (
         <List>
-          {names.map((name) => (
-            <EnvironmentVariableListItem key={name} name={name} />
+          {variables.map(({ name, value }) => (
+            <EnvironmentVariableListItem key={name} name={name} value={value} />
           ))}
         </List>
       ) : (

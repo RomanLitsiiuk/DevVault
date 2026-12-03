@@ -42,7 +42,7 @@ const EntryDetailsPage = () => {
     <Page>
       <Title>{entry.name}</Title>
       {entry.label && <Label>{entry.label}</Label>}
-      <EnvironmentVariableList names={entry.variables.map(({ name }) => name)} />
+      <EnvironmentVariableList key={entry.id} variables={entry.variables} />
     </Page>
   )
 }
