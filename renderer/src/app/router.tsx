@@ -2,6 +2,7 @@ import { createMemoryRouter, Navigate } from 'react-router-dom'
 
 import VaultLayout from './layouts/VaultLayout/VaultLayout'
 import CreateEntryPage from './routes/CreateEntryPage'
+import EditEntryPage from './routes/EditEntryPage'
 import EntryDetailsPage from './routes/EntryDetailsPage'
 
 export const router = createMemoryRouter([
@@ -15,7 +16,8 @@ export const router = createMemoryRouter([
     children: [
       { index: true, element: null },
       { path: 'new', element: <CreateEntryPage /> },
-      { path: ':entryId', element: <EntryDetailsPage /> }
+      { path: ':entryId', element: <EntryDetailsPage /> },
+      { path: ':entryId/edit', element: <EditEntryPage /> }
     ]
   }
 ])

@@ -1,5 +1,5 @@
-import { Clock } from 'lucide-react'
-import { useParams } from 'react-router-dom'
+import { Clock, Pencil } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
 import styled from 'styled-components'
 
 import {
@@ -9,7 +9,7 @@ import {
 import { environmentTypeColors } from '../../features/environments/constants/environmentTypeColors'
 import { environmentTypeLabels } from '../../features/environments/types/environmentType'
 import { useEnvironment } from '../../features/vault/api/queries'
-import { ErrorPill, Pill } from '../../shared/components'
+import { Button, ErrorPill, Pill } from '../../shared/components'
 import { borderWidths, colors, sizes, spacing, typography } from '../../styles'
 
 const Page = styled.section`
@@ -40,6 +40,17 @@ const Title = styled.h1`
 const Label = styled.p`
   margin: ${spacing.xs} 0 0;
   color: ${colors.text.secondary};
+`
+
+const EditLink = styled(Button)`
+  display: inline-flex;
+  align-items: center;
+  gap: ${spacing.xs};
+  text-decoration: none;
+
+  &:hover {
+    background: ${colors.background.hover};
+  }
 `
 
 const Metadata = styled.div`
@@ -93,8 +104,12 @@ const EntryDetailsPage = () => {
             {entry.label && <Label>{entry.label}</Label>}
           </div>
         </Identity>
-        <Pill color={environmentTypeColors[type]}>{environmentTypeLabels[type]}</Pill>
+        <EditLink as={Link} to='edit'>
+          <Pencil size={sizes.icon.sm} aria-hidden='true' />
+          Edit
+        </EditLink>
         <Metadata>
+          <Pill color={environmentTypeColors[type]}>{environmentTypeLabels[type]}</Pill>
           <Updated>
             <Clock size={sizes.icon.xs} aria-hidden='true' />
             {updatedAt ? (
