@@ -54,15 +54,17 @@ const CreateEntryPage = () => {
       <Title>Create environment</Title>
       <EnvironmentForm
         onCancel={cancel}
-        onSubmit={submit}
-        onSaved={(id) => void navigate(`/vault/${id}`, { replace: true })}
-        submitError={
-          createEnvironment.error instanceof CreateConflictError
-            ? 'This environment was already saved. These edits are still in your draft.'
-            : createEnvironment.isError
-              ? 'Could not confirm the save. Your draft is still here. You can retry.'
-              : undefined
-        }
+        submission={{
+          save: submit,
+          onSaved: (id) => void navigate(`/vault/${id}`, { replace: true }),
+          pendingLabel: 'Creating…',
+          error:
+            createEnvironment.error instanceof CreateConflictError
+              ? 'This environment was already saved. These edits are still in your draft.'
+              : createEnvironment.isError
+                ? 'Could not confirm the save. Your draft is still here. You can retry.'
+                : undefined
+        }}
       />
     </Page>
   )

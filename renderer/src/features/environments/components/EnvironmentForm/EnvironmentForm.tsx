@@ -72,17 +72,20 @@ const emptyDraft: EnvironmentDraft = { name: '', label: '', type: 'custom', vari
 type Props = {
   initialValues?: EnvironmentDraft
   onCancel: () => void
-  onSubmit: (draft: EnvironmentDraft) => Promise<string | undefined>
-  onSaved: (id: string) => void
-  submitError?: string
+  submitLabel?: string
+  submission?: {
+    save: (draft: EnvironmentDraft) => Promise<string | undefined>
+    onSaved: (id: string) => void
+    pendingLabel: string
+    error?: string
+  }
 }
 
 const EnvironmentForm = ({
   initialValues = emptyDraft,
   onCancel,
-  onSubmit,
-  onSaved,
-  submitError
+  submitLabel = 'Create',
+  submission
 }: Props) => {
   const formId = useId()
 
@@ -108,11 +111,13 @@ const EnvironmentForm = ({
   const blocker = useBlocker(() => !allowNavigation.current && isDirty)
 
   const save = handleSubmit(async (draft) => {
-    const id = await onSubmit(draft)
+    if (!submission) return
+
+    const id = await submission.save(draft)
     if (!id) return
 
     allowNavigation.current = true
-    onSaved(id)
+    submission.onSaved(id)
   })
 
   const resetDraft = () => {
@@ -121,8 +126,12 @@ const EnvironmentForm = ({
   }
 
   return (
-    <Form onSubmit={save} noValidate aria-busy={isSubmitting}>
-      {submitError && <ErrorPill message={submitError} />}
+    <Form
+      onSubmit={submission ? save : (event) => event.preventDefault()}
+      noValidate
+      aria-busy={isSubmitting}
+    >
+      {submission?.error && <ErrorPill message={submission.error} />}
       <Fields disabled={isSubmitting}>
         <Field>
           <label htmlFor={`${formId}-name`}>Environment name</label>
@@ -196,8 +205,8 @@ const EnvironmentForm = ({
             <Button ref={cancelButtonRef} type='button' onClick={onCancel} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button type='submit' disabled={isSubmitting}>
-              {isSubmitting ? 'Creating…' : 'Create'}
+            <Button type='submit' disabled={!submission || isSubmitting}>
+              {isSubmitting ? submission?.pendingLabel : submitLabel}
             </Button>
           </>
         )}
