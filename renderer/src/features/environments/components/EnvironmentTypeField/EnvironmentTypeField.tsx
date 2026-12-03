@@ -4,7 +4,7 @@ import styled from 'styled-components'
 
 import { Select } from '../../../../shared/components'
 import { spacing } from '../../../../styles'
-import { environmentTypes, type EnvironmentType } from '../../environmentTypes'
+import { environmentTypeLabels, type EnvironmentType } from '../../types/environmentType'
 import type { EnvironmentDraft } from '../EnvironmentForm/environmentFormSchema'
 import EnvironmentTypeIcon from '../EnvironmentTypeIcon/EnvironmentTypeIcon'
 
@@ -22,9 +22,9 @@ const descriptions: Record<EnvironmentType, string> = {
   custom: 'General-purpose environment'
 }
 
-const options = (Object.keys(environmentTypes) as EnvironmentType[]).map((value) => ({
+const options = (Object.keys(environmentTypeLabels) as EnvironmentType[]).map((value) => ({
   value,
-  label: environmentTypes[value],
+  label: environmentTypeLabels[value],
   description: descriptions[value],
   icon: <EnvironmentTypeIcon type={value} />
 }))

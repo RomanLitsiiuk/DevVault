@@ -1,35 +1,42 @@
 import { CodeXml, Database, FlaskConical, Server, SquareTerminal, User } from 'lucide-react'
 import styled from 'styled-components'
 
-import { colors, radii, sizes } from '../../../../styles'
-import type { EnvironmentType } from '../../environmentTypes'
+import { radii, sizes } from '../../../../styles'
+import { environmentTypeColors } from '../../constants/environmentTypeColors'
+import type { EnvironmentType } from '../../types/environmentType'
 
 const icons = {
-  production: { Icon: Server, color: colors.environment.emerald },
-  development: { Icon: CodeXml, color: colors.environment.blue },
-  staging: { Icon: FlaskConical, color: colors.environment.amber },
-  personal: { Icon: User, color: colors.environment.violet },
-  infrastructure: { Icon: Database, color: colors.environment.cyan },
-  custom: { Icon: SquareTerminal, color: colors.text.secondary }
+  production: Server,
+  development: CodeXml,
+  staging: FlaskConical,
+  personal: User,
+  infrastructure: Database,
+  custom: SquareTerminal
 }
 
-const Badge = styled.span<{ $color: string }>`
+const Badge = styled.span<{ $color: string; $size: 'md' | 'lg' }>`
   display: grid;
   flex: none;
   place-items: center;
-  width: ${sizes.control.md};
-  height: ${sizes.control.md};
+  width: ${({ $size }) => sizes.control[$size]};
+  height: ${({ $size }) => sizes.control[$size]};
   border-radius: ${radii.md};
   color: ${({ $color }) => $color};
   background: color-mix(in srgb, currentColor 12%, transparent);
 `
 
-const EnvironmentTypeIcon = ({ type = 'custom' }: { type?: EnvironmentType }) => {
-  const { Icon, color } = icons[type]
+const EnvironmentTypeIcon = ({
+  type = 'custom',
+  size = 'md'
+}: {
+  type?: EnvironmentType
+  size?: 'md' | 'lg'
+}) => {
+  const Icon = icons[type]
 
   return (
-    <Badge $color={color} aria-hidden='true'>
-      <Icon size={sizes.icon.md} />
+    <Badge $color={environmentTypeColors[type]} $size={size} aria-hidden='true'>
+      <Icon size={sizes.icon[size]} />
     </Badge>
   )
 }

@@ -1,5 +1,6 @@
 import { Copy, Eye, EyeOff } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { toast } from 'sonner'
 import styled from 'styled-components'
 
 import { Button } from '../../../../shared/components'
@@ -7,14 +8,24 @@ import { borderWidths, colors, radii, sizes, spacing, typography } from '../../.
 
 const Row = styled.div`
   display: grid;
-  gap: ${spacing.xs};
-  padding: ${spacing.m};
-  border: ${borderWidths.default} solid ${colors.border.default};
-  border-radius: ${radii.md};
-  background: ${colors.background.sidebar};
+  grid-template-columns: var(--variable-columns);
+  align-items: start;
+  gap: ${spacing.xs} ${spacing.m};
+  padding: ${spacing.s} ${spacing.m};
   font-family: ${typography.fontFamily.mono};
   font-size: ${typography.fontSize.code};
   overflow-wrap: anywhere;
+
+  & + & {
+    border-top: ${borderWidths.default} solid ${colors.border.default};
+  }
+`
+
+const Name = styled.dt`
+  display: flex;
+  align-items: center;
+  min-height: ${sizes.control.sm};
+  min-width: 0;
 `
 
 const ValueArea = styled.dd`
@@ -52,30 +63,15 @@ const IconButton = styled(Button)`
   }
 `
 
-const CopyStatus = styled.span<{ $failed: boolean }>`
-  grid-column: 1 / -1;
-  font-family: ${typography.fontFamily.sans};
-  color: ${({ $failed }) =>
-    $failed ? colors.feedback.error.foreground : colors.feedback.success.foreground};
-`
-
 const EnvironmentVariableListItem = ({ name, value }: { name: string; value: string }) => {
   const [revealed, setRevealed] = useState(false)
-  const [copyStatus, setCopyStatus] = useState<'copied' | 'failed' | null>(null)
-
-  useEffect(() => {
-    if (copyStatus !== 'copied') return
-
-    const timer = window.setTimeout(() => setCopyStatus(null), 2000)
-    return () => window.clearTimeout(timer)
-  }, [copyStatus])
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(value)
-      setCopyStatus('copied')
+      toast.success('Value copied')
     } catch {
-      setCopyStatus('failed')
+      toast.error('Could not copy value')
     }
   }
 
@@ -84,7 +80,7 @@ const EnvironmentVariableListItem = ({ name, value }: { name: string; value: str
 
   return (
     <Row>
-      <dt>{name}</dt>
+      <Name>{name}</Name>
       <ValueArea>
         <Value $revealed={revealed} aria-label={revealed ? undefined : 'Value hidden'}>
           {revealed ? value || 'Empty value' : '••••••••'}
@@ -107,11 +103,6 @@ const EnvironmentVariableListItem = ({ name, value }: { name: string; value: str
             <Copy size={sizes.icon.sm} aria-hidden='true' />
           </IconButton>
         </Actions>
-        {copyStatus && (
-          <CopyStatus role='status' $failed={copyStatus === 'failed'}>
-            {copyStatus === 'copied' ? 'Copied' : 'Could not copy value.'}
-          </CopyStatus>
-        )}
       </ValueArea>
     </Row>
   )

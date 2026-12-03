@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import styled from 'styled-components'
 
@@ -5,16 +6,27 @@ import {
   EnvironmentTypeIcon,
   EnvironmentVariableList
 } from '../../features/environments/components'
-import { environmentTypes } from '../../features/environments/environmentTypes'
+import { environmentTypeColors } from '../../features/environments/constants/environmentTypeColors'
+import { environmentTypeLabels } from '../../features/environments/types/environmentType'
 import { useEnvironment } from '../../features/vault/api/queries'
-import { ErrorPill } from '../../shared/components'
-import { colors, spacing, typography } from '../../styles'
+import { ErrorPill, Pill } from '../../shared/components'
+import { borderWidths, colors, sizes, spacing, typography } from '../../styles'
 
 const Page = styled.section`
   padding: ${spacing.xl};
 `
 
 const Heading = styled.header`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: ${spacing.m} ${spacing.l};
+  padding-bottom: ${spacing.xl};
+  border-bottom: ${borderWidths.default} solid ${colors.border.default};
+  overflow-wrap: anywhere;
+`
+
+const Identity = styled.div`
   display: flex;
   align-items: center;
   gap: ${spacing.m};
@@ -26,9 +38,27 @@ const Title = styled.h1`
 `
 
 const Label = styled.p`
-  margin: 0;
+  margin: ${spacing.xs} 0 0;
   color: ${colors.text.secondary};
 `
+
+const Metadata = styled.div`
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${spacing.xs} ${spacing.m};
+  color: ${colors.text.secondary};
+  font-size: ${typography.fontSize.sm};
+`
+
+const Updated = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${spacing.xs};
+`
+
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 const EntryDetailsPage = () => {
   const { entryId } = useParams()
@@ -49,17 +79,37 @@ const EntryDetailsPage = () => {
     return <Page>Environment not found.</Page>
   }
 
+  const updatedAt = entry.createdAt === null ? null : new Date(entry.createdAt)
+  const count = entry.variables.length
+  const type = entry.type ?? 'custom'
+
   return (
     <Page>
       <Heading>
-        <EnvironmentTypeIcon type={entry.type} />
-        <div>
-          <Title>{entry.name}</Title>
-          <Label>
-            {environmentTypes[entry.type ?? 'custom']}
-            {entry.label && ` · ${entry.label}`}
-          </Label>
-        </div>
+        <Identity>
+          <EnvironmentTypeIcon type={type} size='lg' />
+          <div>
+            <Title>{entry.name}</Title>
+            {entry.label && <Label>{entry.label}</Label>}
+          </div>
+        </Identity>
+        <Pill color={environmentTypeColors[type]}>{environmentTypeLabels[type]}</Pill>
+        <Metadata>
+          <Updated>
+            <Clock size={sizes.icon.xs} aria-hidden='true' />
+            {updatedAt ? (
+              <span>
+                Updated{' '}
+                <time dateTime={updatedAt.toISOString()}>{dateFormat.format(updatedAt)}</time>
+              </span>
+            ) : (
+              'Last updated unknown'
+            )}
+          </Updated>
+          <span>
+            {count} {count === 1 ? 'variable' : 'variables'}
+          </span>
+        </Metadata>
       </Heading>
       <EnvironmentVariableList key={entry.id} variables={entry.variables} />
     </Page>
