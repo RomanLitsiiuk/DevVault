@@ -1,0 +1,176 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useId, useRef, useState } from 'react'
+import { useFieldArray, useForm } from 'react-hook-form'
+import styled from 'styled-components'
+
+import { Button, Input } from '../../../../shared/components'
+import { borderWidths, colors, spacing, typography } from '../../../../styles'
+import VariableField from '../VariableField/VariableField'
+import { environmentFormSchema, type EnvironmentDraft } from './environmentFormSchema'
+
+const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: ${spacing.l};
+  width: 100%;
+`
+
+const Field = styled.div`
+  display: grid;
+  gap: ${spacing.xs};
+`
+
+const Variables = styled.fieldset`
+  display: grid;
+  min-width: 0;
+  gap: ${spacing.m};
+  margin: 0;
+  padding: 0;
+  border: 0;
+`
+
+const VariablesHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${spacing.s};
+`
+
+const VariablesTitle = styled.h2`
+  margin: 0;
+  font-size: ${typography.fontSize.md};
+  font-weight: ${typography.fontWeight.semibold};
+`
+
+const Footer = styled.footer`
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: ${spacing.s};
+  margin-top: auto;
+  padding-block: ${spacing.m};
+  border-top: ${borderWidths.default} solid ${colors.border.subtle};
+  background: ${colors.background.canvas};
+`
+
+const emptyDraft: EnvironmentDraft = { name: '', label: '', variables: [] }
+
+type Props = {
+  initialValues?: EnvironmentDraft
+  onCancel: () => void
+}
+
+const EnvironmentForm = ({ initialValues = emptyDraft, onCancel }: Props) => {
+  const formId = useId()
+
+  const cancelButtonRef = useRef<HTMLButtonElement>(null)
+
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+
+  const {
+    control,
+    register,
+    reset,
+    trigger,
+    formState: { dirtyFields, errors, isDirty }
+  } = useForm({
+    defaultValues: initialValues,
+    resolver: zodResolver(environmentFormSchema),
+    mode: 'onSubmit'
+  })
+
+  const { fields, append, remove } = useFieldArray({ control, name: 'variables' })
+
+  const cancel = () => {
+    if (isDirty) {
+      setConfirmDiscard(true)
+      return
+    }
+
+    onCancel()
+  }
+
+  const resetDraft = () => {
+    reset()
+    cancelButtonRef.current?.focus()
+  }
+
+  return (
+    <Form onSubmit={(event) => event.preventDefault()} noValidate>
+      <Field>
+        <label htmlFor={`${formId}-name`}>Environment name</label>
+        <Input
+          {...register('name', { onChange: () => trigger('name') })}
+          id={`${formId}-name`}
+          placeholder='e.g. Website'
+          autoFocus
+          error={errors.name?.message}
+        />
+      </Field>
+      <Field>
+        <label htmlFor={`${formId}-label`}>Environment label (optional)</label>
+        <Input
+          {...register('label')}
+          id={`${formId}-label`}
+          placeholder='Development, Staging, Production…'
+        />
+      </Field>
+      <Variables aria-labelledby={`${formId}-variables`}>
+        <VariablesHeader>
+          <VariablesTitle id={`${formId}-variables`}>Variables</VariablesTitle>
+          <Button type='button' onClick={() => append({ name: '', value: '' })}>
+            Add variable
+          </Button>
+        </VariablesHeader>
+        {fields.map((field, index) => (
+          <VariableField
+            key={field.id}
+            index={index}
+            nameField={register(`variables.${index}.name`, {
+              onChange: () => trigger('variables')
+            })}
+            valueField={register(`variables.${index}.value`)}
+            error={
+              dirtyFields.variables?.[index]?.name
+                ? errors.variables?.[index]?.name?.message
+                : undefined
+            }
+            onRemove={() => {
+              remove(index)
+              void trigger('variables')
+            }}
+          />
+        ))}
+      </Variables>
+      <Footer>
+        {confirmDiscard ? (
+          <>
+            <span role='status'>Discard unsaved changes?</span>
+            <Button type='button' onClick={() => setConfirmDiscard(false)}>
+              Keep editing
+            </Button>
+            <Button type='button' onClick={onCancel}>
+              Discard changes
+            </Button>
+          </>
+        ) : (
+          <>
+            {isDirty && (
+              <Button type='button' onClick={resetDraft}>
+                Reset
+              </Button>
+            )}
+            <Button ref={cancelButtonRef} type='button' onClick={cancel}>
+              Cancel
+            </Button>
+          </>
+        )}
+      </Footer>
+    </Form>
+  )
+}
+
+export default EnvironmentForm

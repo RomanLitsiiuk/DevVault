@@ -1,49 +1,71 @@
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
+import { useRef, useState } from 'react'
 import styled from 'styled-components'
 
-import { borderWidths, colors, radii, sizes, spacing } from '../../../../styles'
+import { Input } from '../../../../shared/components'
+import { colors, radii, sizes, spacing } from '../../../../styles'
 
 const SearchField = styled.div`
   position: relative;
 `
 
-const SearchIcon = styled(Search)`
+const SearchInput = styled(Input)`
+  padding-inline-end: ${sizes.control.md};
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+`
+
+const ClearButton = styled.button`
   position: absolute;
+  inset-inline-end: ${spacing.xs};
   top: 50%;
-  left: ${spacing.m};
-  width: ${sizes.icon.sm};
-  height: ${sizes.icon.sm};
+  display: grid;
+  place-items: center;
+  width: ${sizes.control.sm};
+  height: ${sizes.control.sm};
+  padding: 0;
   transform: translateY(-50%);
-  pointer-events: none;
+  border: 0;
+  border-radius: ${radii.xs};
+  background: transparent;
   color: ${colors.text.secondary};
-`
+  cursor: pointer;
 
-const SearchInput = styled.input`
-  width: 100%;
-  height: ${sizes.control.md};
-  padding: 0 ${spacing.m};
-  padding-inline-start: ${sizes.control.md};
-  border: ${borderWidths.default} solid ${colors.border.strong};
-  border-radius: ${radii.sm};
-  background: ${colors.background.input};
-  color: inherit;
-
-  &:focus {
-    border-color: ${colors.border.focus};
-    outline: none;
-    box-shadow: inset 0 0 0 ${borderWidths.default} ${colors.border.focus};
-  }
-
-  &::placeholder {
-    color: ${colors.text.secondary};
+  &:hover {
+    background: ${colors.background.hover};
+    color: ${colors.text.primary};
   }
 `
 
-const VaultSearch = () => (
-  <SearchField>
-    <SearchIcon aria-hidden='true' />
-    <SearchInput type='search' aria-label='Search environments' placeholder='Search vault…' />
-  </SearchField>
-)
+const VaultSearch = () => {
+  const [query, setQuery] = useState('')
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const clearSearch = () => {
+    setQuery('')
+    inputRef.current?.focus()
+  }
+
+  return (
+    <SearchField>
+      <SearchInput
+        ref={inputRef}
+        type='search'
+        aria-label='Search environments'
+        placeholder='Search vault…'
+        leadingIcon={<Search size={sizes.icon.sm} />}
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      {query && (
+        <ClearButton type='button' aria-label='Clear search' onClick={clearSearch}>
+          <X size={sizes.icon.sm} aria-hidden='true' />
+        </ClearButton>
+      )}
+    </SearchField>
+  )
+}
 
 export default VaultSearch
