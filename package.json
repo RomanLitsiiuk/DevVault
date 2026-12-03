@@ -13,6 +13,7 @@
     "dev:renderer": "vite",
     "build:renderer": "vite build",
     "typecheck": "tsc",
+    "test": "vitest run --root . --exclude \"out/**\"",
     "inline-worker": "inline-worker-module hello-pear-worker",
     "lint": "prettier --check . && lunte",
     "format": "prettier --write . && lunte --fix",
