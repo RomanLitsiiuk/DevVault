@@ -28,6 +28,9 @@ const updaterConfig = {
 const pipe = new FramedStream(Bare.IPC)
 const store = new Corestore(path.join(updaterConfig.dir, 'pear-runtime', 'corestore'))
 const vault = createVault(path.join(updaterConfig.dir, 'app-storage', 'vault'))
+const stopVaultChanges = vault.onChanged(() => {
+  if (!pipe.destroyed) pipe.write('vault:changed')
+})
 const swarm = new Hyperswarm()
 const pear = new PearRuntime({ ...updaterConfig, swarm, store })
 
@@ -52,6 +55,7 @@ pear.updater.on('updated', () => pipe.write('updated'))
 pear.on('minver-required', () => pipe.write('minver-required')) // for mobile store update notification
 
 goodbye(async () => {
+  stopVaultChanges()
   await vault.close()
   await swarm.destroy()
   await pear.close()

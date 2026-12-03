@@ -123,6 +123,10 @@ module.exports = function createVault(directory) {
   }
 
   return {
+    onChanged(listener) {
+      vault.on('update', listener)
+      return () => vault.removeListener('update', listener)
+    },
     async get(id) {
       if (typeof id !== 'string' || !entryIdPattern.test(id)) {
         return null

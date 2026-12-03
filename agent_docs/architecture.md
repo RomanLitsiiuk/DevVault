@@ -39,9 +39,11 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   Update writes use the same queue and compare the saved update timestamp with
   the editor's starting revision before replacing an entry.
   Deletes use the same queue. Retrying deletion of an already removed entry succeeds.
+  Autopass `update` events emit a separate `vault:changed` frame without entry data.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
-- Worker logs, exit notifications, and OTA messages are broadcast to all windows.
+- Worker logs, exit notifications, and unsolicited frames such as `vault:changed`
+  are broadcast to all windows.
   A new vault request can start a worker after the previous instance exits.
 - Per-platform storage dir is chosen in `getWorker()` (dev:
   `<tmpdir>/pear/HelloPear`). Inside: `pear-runtime/corestore`,
