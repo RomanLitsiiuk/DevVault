@@ -1,44 +1,22 @@
-import { useMemo } from 'react'
-import { NavLink } from 'react-router-dom'
-import styled from 'styled-components'
+import { useMemo, useState } from 'react'
+import { useMatch, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 
 import { VirtualizedList } from '../../../../shared/components'
-import { colors, radii, spacing } from '../../../../styles'
-import { EnvironmentTypeIcon } from '../../../environments/components'
+import { DeleteEnvironmentDialog } from '../../../environments/components'
+import type { EnvironmentSummary } from '../../api/api'
+import { useDeleteEnvironment } from '../../api/mutations'
 import { useEnvironments } from '../../api/queries'
+import VaultEntryListItem from '../VaultEntryListItem/VaultEntryListItem'
 
-const EntryLink = styled(NavLink)`
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: ${spacing.s};
-  padding: ${spacing.m};
-  border-radius: ${radii.sm};
-  color: ${colors.text.primary};
-  text-decoration: none;
-  overflow-wrap: anywhere;
-
-  &:hover {
-    background: ${colors.background.hover};
-  }
-
-  &[aria-current='page'] {
-    background: ${colors.background.selected};
-    color: ${colors.text.accent};
-  }
-`
-
-const EntryText = styled.span`
-  display: grid;
-  gap: ${spacing.xs};
-`
-
-const SecondaryText = styled.span`
-  color: ${colors.text.secondary};
-`
+const getEnvironmentId = ({ id }: EnvironmentSummary) => id
 
 const VaultEntryList = ({ search }: { search: string }) => {
+  const navigate = useNavigate()
+  const currentEntryId = useMatch('/vault/:entryId/*')?.params.entryId
+  const [entryToDelete, setEntryToDelete] = useState<EnvironmentSummary>()
   const { data: environments, isPending, isError, refetch } = useEnvironments()
+  const deleteEnvironment = useDeleteEnvironment()
 
   const query = search.trim().toLowerCase()
 
@@ -51,30 +29,52 @@ const VaultEntryList = ({ search }: { search: string }) => {
     [environments, query]
   )
 
+  const closeDelete = () => {
+    deleteEnvironment.reset()
+    setEntryToDelete(undefined)
+  }
+
+  const remove = async (id: string) => {
+    try {
+      await deleteEnvironment.mutateAsync(id)
+    } catch {
+      return
+    }
+
+    closeDelete()
+    toast.success('Environment deleted')
+    if (id === currentEntryId) void navigate('/vault', { replace: true })
+  }
+
   return (
-    <VirtualizedList
-      key={query}
-      items={items}
-      getItemId={({ id }) => id}
-      estimatedItemHeight={68}
-      loading={isPending}
-      loadingMessage='Loading environments…'
-      emptyMessage={query ? 'No matching environments.' : 'No environments yet.'}
-      error={
-        isError
-          ? { message: 'Could not load environments.', onRetry: () => void refetch() }
-          : undefined
-      }
-      renderItem={({ id, name, label, type }) => (
-        <EntryLink to={`/vault/${id}`}>
-          <EnvironmentTypeIcon type={type} />
-          <EntryText>
-            <strong>{name}</strong>
-            {label && <SecondaryText>{label}</SecondaryText>}
-          </EntryText>
-        </EntryLink>
+    <>
+      <VirtualizedList
+        key={query}
+        items={items}
+        getItemId={getEnvironmentId}
+        estimatedItemHeight={68}
+        loading={isPending}
+        loadingMessage='Loading environments…'
+        emptyMessage={query ? 'No matching environments.' : 'No environments yet.'}
+        error={
+          isError
+            ? { message: 'Could not load environments.', onRetry: () => void refetch() }
+            : undefined
+        }
+        renderItem={(entry) => <VaultEntryListItem entry={entry} onDelete={setEntryToDelete} />}
+      />
+      {entryToDelete && (
+        <DeleteEnvironmentDialog
+          name={entryToDelete.name}
+          pending={deleteEnvironment.isPending}
+          error={
+            deleteEnvironment.isError ? 'Could not delete the environment. Try again.' : undefined
+          }
+          onCancel={closeDelete}
+          onConfirm={() => void remove(entryToDelete.id)}
+        />
       )}
-    />
+    </>
   )
 }
 
