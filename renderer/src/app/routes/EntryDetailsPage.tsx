@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom'
 import styled from 'styled-components'
 
+import { EnvironmentVariableList } from '../../features/environments/components'
 import { useEnvironment } from '../../features/vault/api/queries'
 import { ErrorPill } from '../../shared/components'
 import { colors, spacing, typography } from '../../styles'
@@ -41,6 +42,7 @@ const EntryDetailsPage = () => {
     <Page>
       <Title>{entry.name}</Title>
       {entry.label && <Label>{entry.label}</Label>}
+      <EnvironmentVariableList names={entry.variables.map(({ name }) => name)} />
     </Page>
   )
 }
