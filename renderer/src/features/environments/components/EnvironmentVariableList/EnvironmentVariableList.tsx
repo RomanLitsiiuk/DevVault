@@ -29,6 +29,14 @@ const Header = styled.header`
   gap: ${spacing.s};
 `
 
+const ExportButton = styled(Button)`
+  &:disabled {
+    border-color: ${colors.border.default};
+    color: ${colors.text.secondary};
+    opacity: 0.6;
+  }
+`
+
 const Panel = styled.div`
   --variable-columns: minmax(0, 2fr) minmax(0, 3fr);
 
@@ -76,6 +84,7 @@ const EnvironmentVariableList = ({ entryId, variables }: Props) => {
   const [search, setSearch] = useState('')
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState('')
+  const hasVariables = variables.length > 0
   const query = search.trim().toLowerCase()
   const matches = variables.filter(({ name }) => name.toLowerCase().includes(query))
 
@@ -102,13 +111,17 @@ const EnvironmentVariableList = ({ entryId, variables }: Props) => {
     <Section aria-labelledby={headingId}>
       <Header>
         <Title id={headingId}>Variables</Title>
-        <Button type='button' onClick={() => void exportEnv()} disabled={exporting}>
+        <ExportButton
+          type='button'
+          onClick={() => void exportEnv()}
+          disabled={!hasVariables || exporting}
+        >
           <Download size={sizes.icon.sm} aria-hidden='true' />
           {exporting ? 'Exporting…' : 'Export .env'}
-        </Button>
+        </ExportButton>
       </Header>
       {exportError && <ErrorPill message={exportError} />}
-      {variables.length > 0 && (
+      {hasVariables && (
         <Input
           type='search'
           aria-label='Search variables'
@@ -132,9 +145,7 @@ const EnvironmentVariableList = ({ entryId, variables }: Props) => {
         </Panel>
       ) : (
         <EmptyMessage role='status'>
-          {variables.length
-            ? 'No variables match your search.'
-            : 'No variables in this environment.'}
+          {hasVariables ? 'No variables match your search.' : 'No variables in this environment.'}
         </EmptyMessage>
       )}
     </Section>
