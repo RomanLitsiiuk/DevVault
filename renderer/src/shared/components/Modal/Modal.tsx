@@ -43,6 +43,14 @@ const Description = styled.div`
   color: ${colors.text.secondary};
 `
 
+export const ModalActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: ${spacing.s};
+  margin-top: ${spacing.xs};
+`
+
 const CloseButton = styled(Button)`
   display: grid;
   flex: none;

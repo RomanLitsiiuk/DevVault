@@ -4,7 +4,7 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { useBlocker } from 'react-router-dom'
 import styled from 'styled-components'
 
-import { Button, ErrorPill, Input } from '../../../../shared/components'
+import { Button, ErrorPill, Input, Modal, ModalActions } from '../../../../shared/components'
 import { borderWidths, colors, spacing, typography } from '../../../../styles'
 import EnvironmentTypeField from '../EnvironmentTypeField/EnvironmentTypeField'
 import VariableField from '../VariableField/VariableField'
@@ -86,6 +86,7 @@ const EnvironmentForm = ({ initialValues = emptyDraft, onCancel, submission }: P
   const formId = useId()
 
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
+  const keepEditingRef = useRef<HTMLButtonElement>(null)
 
   const allowNavigation = useRef(false)
 
@@ -178,32 +179,37 @@ const EnvironmentForm = ({ initialValues = emptyDraft, onCancel, submission }: P
         </Variables>
       </Fields>
       <Footer>
-        {blocker.state === 'blocked' ? (
-          <>
-            <span role='status'>Discard unsaved changes?</span>
-            <Button type='button' onClick={blocker.reset}>
-              Keep editing
-            </Button>
-            <Button type='button' onClick={blocker.proceed} disabled={isSubmitting}>
-              Discard changes
-            </Button>
-          </>
-        ) : (
-          <>
-            {isDirty && (
-              <Button type='button' onClick={resetDraft} disabled={isSubmitting}>
-                Reset
-              </Button>
-            )}
-            <Button ref={cancelButtonRef} type='button' onClick={onCancel} disabled={isSubmitting}>
-              Cancel
-            </Button>
-            <Button type='submit' disabled={!canSubmit}>
-              {isSubmitting ? submission.pendingLabel : submission.label}
-            </Button>
-          </>
+        {isDirty && (
+          <Button type='button' onClick={resetDraft} disabled={isSubmitting}>
+            Reset
+          </Button>
         )}
+        <Button ref={cancelButtonRef} type='button' onClick={onCancel} disabled={isSubmitting}>
+          Cancel
+        </Button>
+        <Button type='submit' disabled={!canSubmit}>
+          {isSubmitting ? submission.pendingLabel : submission.label}
+        </Button>
       </Footer>
+      {blocker.state === 'blocked' && !isSubmitting && (
+        <Modal
+          title='Discard unsaved changes?'
+          description='Your changes will be lost if you leave this form.'
+          initialFocusRef={keepEditingRef}
+          onClose={blocker.reset}
+        >
+          {(close) => (
+            <ModalActions>
+              <Button ref={keepEditingRef} type='button' onClick={close}>
+                Keep editing
+              </Button>
+              <Button type='button' $variant='danger' onClick={blocker.proceed}>
+                Discard changes
+              </Button>
+            </ModalActions>
+          )}
+        </Modal>
+      )}
     </Form>
   )
 }

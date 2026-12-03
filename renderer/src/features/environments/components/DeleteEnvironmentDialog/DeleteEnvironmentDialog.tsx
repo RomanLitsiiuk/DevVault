@@ -1,16 +1,6 @@
 import { useRef } from 'react'
-import styled from 'styled-components'
 
-import { Button, Modal } from '../../../../shared/components'
-import { spacing } from '../../../../styles'
-
-const Actions = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: ${spacing.s};
-  margin-top: ${spacing.xs};
-`
+import { Button, Modal, ModalActions } from '../../../../shared/components'
 
 type Props = {
   name: string
@@ -37,14 +27,14 @@ const DeleteEnvironmentDialog = ({ name, pending, error, onCancel, onConfirm }: 
       onClose={onCancel}
     >
       {(close) => (
-        <Actions>
+        <ModalActions>
           <Button ref={cancelRef} type='button' onClick={close} disabled={pending}>
             Cancel
           </Button>
           <Button type='button' $variant='danger' onClick={onConfirm} disabled={pending}>
             {pending ? 'Deleting…' : 'Delete environment'}
           </Button>
-        </Actions>
+        </ModalActions>
       )}
     </Modal>
   )
