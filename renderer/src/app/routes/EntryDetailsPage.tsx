@@ -1,13 +1,17 @@
-import { Clock, Pencil } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Clock, Pencil, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
 import styled from 'styled-components'
 
 import {
+  DeleteEnvironmentDialog,
   EnvironmentTypeIcon,
   EnvironmentVariableList
 } from '../../features/environments/components'
 import { environmentTypeColors } from '../../features/environments/constants/environmentTypeColors'
 import { environmentTypeLabels } from '../../features/environments/types/environmentType'
+import { useDeleteEnvironment } from '../../features/vault/api/mutations'
 import { useEnvironment } from '../../features/vault/api/queries'
 import { Button, ErrorPill, Pill } from '../../shared/components'
 import { borderWidths, colors, sizes, spacing, typography } from '../../styles'
@@ -42,10 +46,14 @@ const Label = styled.p`
   color: ${colors.text.secondary};
 `
 
+const HeaderActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: ${spacing.s};
+`
+
 const EditLink = styled(Button)`
-  display: inline-flex;
-  align-items: center;
-  gap: ${spacing.xs};
   text-decoration: none;
 
   &:hover {
@@ -73,8 +81,11 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 
 const EntryDetailsPage = () => {
   const { entryId } = useParams()
+  const navigate = useNavigate()
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const { data: entry, isPending, isError, refetch } = useEnvironment(entryId)
+  const deleteEnvironment = useDeleteEnvironment()
 
   if (isPending) return <Page role='status'>Loading environment…</Page>
 
@@ -95,6 +106,17 @@ const EntryDetailsPage = () => {
   const count = entry.variables.length
   const type = entry.type ?? 'custom'
 
+  const remove = async () => {
+    try {
+      await deleteEnvironment.mutateAsync(entry.id)
+    } catch {
+      return
+    }
+
+    toast.success('Environment deleted')
+    void navigate('/vault', { replace: true })
+  }
+
   return (
     <Page>
       <Heading>
@@ -105,10 +127,16 @@ const EntryDetailsPage = () => {
             {entry.label && <Label>{entry.label}</Label>}
           </div>
         </Identity>
-        <EditLink as={Link} to='edit'>
-          <Pencil size={sizes.icon.sm} aria-hidden='true' />
-          Edit
-        </EditLink>
+        <HeaderActions>
+          <EditLink as={Link} to='edit'>
+            <Pencil size={sizes.icon.sm} aria-hidden='true' />
+            Edit
+          </EditLink>
+          <Button type='button' $variant='danger' onClick={() => setConfirmDelete(true)}>
+            <Trash2 size={sizes.icon.sm} aria-hidden='true' />
+            Delete
+          </Button>
+        </HeaderActions>
         <Metadata>
           <Pill color={environmentTypeColors[type]}>{environmentTypeLabels[type]}</Pill>
           <Updated>
@@ -128,6 +156,20 @@ const EntryDetailsPage = () => {
         </Metadata>
       </Heading>
       <EnvironmentVariableList key={entry.id} variables={entry.variables} />
+      {confirmDelete && (
+        <DeleteEnvironmentDialog
+          name={entry.name}
+          pending={deleteEnvironment.isPending}
+          error={
+            deleteEnvironment.isError ? 'Could not delete the environment. Try again.' : undefined
+          }
+          onCancel={() => {
+            deleteEnvironment.reset()
+            setConfirmDelete(false)
+          }}
+          onConfirm={() => void remove()}
+        />
+      )}
     </Page>
   )
 }

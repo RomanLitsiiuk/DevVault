@@ -59,3 +59,26 @@ export const useUpdateEnvironment = () => {
     }
   })
 }
+
+export const useDeleteEnvironment = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: vaultApi.deleteEnvironment,
+    networkMode: 'always',
+    retry: false,
+    onSuccess: async (_result, id) => {
+      const listKey = environmentsQuery.queryKey
+      const detailsKey = environmentQuery(id).queryKey
+
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: listKey }),
+        queryClient.cancelQueries({ queryKey: detailsKey })
+      ])
+
+      queryClient.setQueryData(listKey, (entries) => entries?.filter((entry) => entry.id !== id))
+      queryClient.removeQueries({ queryKey: detailsKey })
+      void queryClient.invalidateQueries({ queryKey: listKey })
+    }
+  })
+}

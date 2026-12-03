@@ -34,6 +34,7 @@ declare global {
     vault?: {
       listEnvironments: () => Promise<EnvironmentSummary[]>
       getEnvironment: (entryId: string) => Promise<EnvironmentDetails | null>
+      deleteEnvironment: (entryId: string) => Promise<void>
       createEnvironment: (
         request: CreateEnvironment
       ) => Promise<EnvironmentSummary | { conflict: true }>
@@ -53,6 +54,7 @@ const getVault = () => {
 export const vaultApi = {
   listEnvironments: () => getVault().listEnvironments(),
   getEnvironment: (entryId: string) => getVault().getEnvironment(entryId),
+  deleteEnvironment: (entryId: string) => getVault().deleteEnvironment(entryId),
   createEnvironment: async (request: CreateEnvironment) => {
     const result = await getVault().createEnvironment(request)
     if ('conflict' in result) throw new CreateConflictError()

@@ -111,6 +111,17 @@ module.exports = function createVault(directory) {
     return { id, name, label, type, createdAt, updatedAt: nextUpdatedAt }
   }
 
+  async function remove(id) {
+    if (typeof id !== 'string' || !entryIdPattern.test(id)) {
+      throw new Error('Invalid environment ID')
+    }
+
+    await vault.ready()
+
+    const key = recordPrefix + id
+    if (await vault.get(key)) await vault.remove(key)
+  }
+
   return {
     async get(id) {
       if (typeof id !== 'string' || !entryIdPattern.test(id)) {
@@ -152,6 +163,7 @@ module.exports = function createVault(directory) {
     },
     create: (request) => queueWrite(() => create(request)),
     update: (request) => queueWrite(() => update(request)),
+    remove: (id) => queueWrite(() => remove(id)),
     async close() {
       try {
         await pendingWrite

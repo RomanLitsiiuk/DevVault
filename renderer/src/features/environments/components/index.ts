@@ -1,3 +1,4 @@
+export { default as DeleteEnvironmentDialog } from './DeleteEnvironmentDialog/DeleteEnvironmentDialog'
 export { default as EnvironmentForm } from './EnvironmentForm/EnvironmentForm'
 export { default as EnvironmentTypeIcon } from './EnvironmentTypeIcon/EnvironmentTypeIcon'
 export { default as EnvironmentVariableList } from './EnvironmentVariableList/EnvironmentVariableList'

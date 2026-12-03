@@ -67,23 +67,6 @@ const Footer = styled.footer`
   background: ${colors.background.canvas};
 `
 
-const SubmitButton = styled(Button)`
-  border-color: ${colors.accent.default};
-  background: ${colors.accent.default};
-  color: ${colors.text.inverse};
-
-  &:hover:not(:disabled) {
-    background: ${colors.accent.hover};
-  }
-
-  &:disabled {
-    border-color: ${colors.border.default};
-    background: ${colors.background.surface};
-    color: ${colors.text.secondary};
-    cursor: default;
-  }
-`
-
 const emptyDraft: EnvironmentDraft = { name: '', label: '', type: 'custom', variables: [] }
 
 type Props = {
@@ -215,9 +198,9 @@ const EnvironmentForm = ({ initialValues = emptyDraft, onCancel, submission }: P
             <Button ref={cancelButtonRef} type='button' onClick={onCancel} disabled={isSubmitting}>
               Cancel
             </Button>
-            <SubmitButton type='submit' disabled={!canSubmit}>
+            <Button type='submit' disabled={!canSubmit}>
               {isSubmitting ? submission.pendingLabel : submission.label}
-            </SubmitButton>
+            </Button>
           </>
         )}
       </Footer>
