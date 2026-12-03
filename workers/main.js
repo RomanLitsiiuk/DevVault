@@ -68,17 +68,20 @@ pipe.on('data', async (data) => {
       return
     }
 
-    const { id, action, draft } = request
-    if (typeof id !== 'string') return
+    if (typeof request?.id !== 'string') {
+      return
+    }
+
+    const { id, action, payload } = request
 
     let response
     try {
       let value
-  
+
       if (action === 'list') {
         value = await vault.list()
       } else if (action === 'create') {
-        value = await vault.create(id, draft)
+        value = await vault.create(payload)
       } else {
         throw new Error('Unknown vault action')
       }

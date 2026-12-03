@@ -13,6 +13,7 @@ export const environmentsQuery = queryOptions({
   queryFn: vaultApi.listEnvironments,
   select: sortEnvironments,
   staleTime: 30_000,
+  networkMode: 'always',
   retry: false
 })
 

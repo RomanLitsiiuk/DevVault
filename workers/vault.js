@@ -2,6 +2,7 @@ const Autopass = require('autopass')
 const Corestore = require('corestore')
 
 const recordPrefix = 'environment:'
+const entryIdPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
 
 function isEnvironmentDraft(draft) {
   if (
@@ -33,6 +34,37 @@ function isEnvironmentDraft(draft) {
 module.exports = function createVault(directory) {
   const store = new Corestore(directory)
   const vault = new Autopass(store, { replicate: false })
+  let pendingWrite = Promise.resolve()
+
+  async function create({ id, draft } = {}) {
+    if (typeof id !== 'string' || !entryIdPattern.test(id) || !isEnvironmentDraft(draft)) {
+      throw new Error('Invalid environment draft')
+    }
+
+    await vault.ready()
+
+    const key = recordPrefix + id
+    const { name, label, variables } = draft
+    const existing = await vault.get(key)
+
+    if (existing) {
+      const saved = JSON.parse(existing.value)
+      if (
+        saved.name !== name ||
+        saved.label !== label ||
+        JSON.stringify(saved.variables) !== JSON.stringify(variables)
+      ) {
+        return { conflict: true }
+      }
+
+      return { id, name, label, createdAt: saved.createdAt ?? null }
+    }
+
+    const createdAt = Date.now()
+    await vault.add(key, JSON.stringify({ name, label, variables, createdAt }))
+
+    return { id, name, label, createdAt }
+  }
 
   return {
     async list() {
@@ -49,20 +81,14 @@ module.exports = function createVault(directory) {
 
       return entries
     },
-    async create(id, draft) {
-      if (!isEnvironmentDraft(draft)) throw new Error('Invalid environment draft')
-
-      await vault.ready()
-
-      const { name, label, variables } = draft
-      const createdAt = Date.now()
-
-      await vault.add(recordPrefix + id, JSON.stringify({ name, label, variables, createdAt }))
-
-      return { id, name, label, createdAt }
+    create(request) {
+      const result = pendingWrite.then(() => create(request))
+      pendingWrite = result.catch(() => {})
+      return result
     },
     async close() {
       try {
+        await pendingWrite
         await vault.close()
       } finally {
         await store.close()

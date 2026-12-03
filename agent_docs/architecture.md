@@ -34,6 +34,8 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   separate `vault:request ` and `vault:response ` prefixes with JSON and a request
   ID. Main resolves each vault response through the calling IPC invocation.
   The preload exposes the list and create operations as `window.vault`.
+  The create form keeps a separate entry ID across retries. The worker serializes
+  creates and returns the saved summary when the same draft already exists.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
 - Worker logs, exit notifications, and OTA messages are broadcast to all windows.

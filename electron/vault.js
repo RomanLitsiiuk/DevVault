@@ -3,9 +3,9 @@ const { ipcMain } = require('electron')
 
 const responsePrefix = 'vault:response '
 
-function requestVault(pipe, action, draft) {
+function requestVault(pipe, action, payload) {
   const id = randomUUID()
-  const request = 'vault:request ' + JSON.stringify({ id, action, draft })
+  const request = 'vault:request ' + JSON.stringify({ id, action, payload })
 
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
@@ -14,15 +14,15 @@ function requestVault(pipe, action, draft) {
 
     function finish(error, value) {
       clearTimeout(timeout)
-  
+
       pipe.removeListener('data', onData)
       pipe.removeListener('close', onClose)
 
       if (error) {
         reject(error)
+      } else {
+        resolve(value)
       }
-  
-      else resolve(value)
     }
 
     function onData(data) {
@@ -40,7 +40,7 @@ function requestVault(pipe, action, draft) {
         return
       }
 
-      if (response.id !== id) {
+      if (response?.id !== id) {
         return
       }
 
@@ -53,7 +53,7 @@ function requestVault(pipe, action, draft) {
 
     pipe.on('data', onData)
     pipe.on('close', onClose)
-  
+
     try {
       pipe.write(request)
     } catch (error) {
@@ -64,5 +64,5 @@ function requestVault(pipe, action, draft) {
 
 module.exports = function registerVaultIPC(getPipe) {
   ipcMain.handle('vault:list', () => requestVault(getPipe(), 'list'))
-  ipcMain.handle('vault:create', (_event, draft) => requestVault(getPipe(), 'create', draft))
+  ipcMain.handle('vault:create', (_event, request) => requestVault(getPipe(), 'create', request))
 }

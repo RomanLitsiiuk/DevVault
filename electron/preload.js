@@ -39,5 +39,5 @@ contextBridge.exposeInMainWorld('bridge', {
 
 contextBridge.exposeInMainWorld('vault', {
   listEnvironments: () => ipcRenderer.invoke('vault:list'),
-  createEnvironment: (draft) => ipcRenderer.invoke('vault:create', draft)
+  createEnvironment: (request) => ipcRenderer.invoke('vault:create', request)
 })
