@@ -1,0 +1,84 @@
+import { Plus, ShieldCheck } from 'lucide-react'
+import styled from 'styled-components'
+import { colors, radii, sizes, spacing, typography } from '../../../../styles'
+import VaultSearch from '../VaultSearch/VaultSearch'
+
+const SidebarHeader = styled.header`
+  display: grid;
+  gap: ${spacing.l};
+  padding: ${spacing.l};
+`
+
+const Brand = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${spacing.m};
+  font-size: ${typography.fontSize.lg};
+  font-weight: ${typography.fontWeight.semibold};
+`
+
+const BrandBadge = styled.span`
+  display: grid;
+  place-items: center;
+  width: ${sizes.control.md};
+  height: ${sizes.control.md};
+  border-radius: ${radii.md};
+  background: ${colors.accent.default};
+  color: ${colors.text.inverse};
+`
+
+const BrandIcon = styled(ShieldCheck)`
+  width: ${sizes.icon.md};
+  height: ${sizes.icon.md};
+`
+
+const Toolbar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: ${colors.text.secondary};
+  font-size: ${typography.fontSize.sm};
+  font-weight: ${typography.fontWeight.medium};
+`
+
+const AddButton = styled.button`
+  display: grid;
+  place-items: center;
+  width: ${sizes.control.sm};
+  height: ${sizes.control.sm};
+  padding: 0;
+  border: 0;
+  border-radius: ${radii.sm};
+  background: ${colors.accent.default};
+  color: ${colors.text.inverse};
+
+  &:disabled {
+    background: ${colors.accent.subtle};
+    color: ${colors.text.secondary};
+  }
+`
+
+const AddIcon = styled(Plus)`
+  width: ${sizes.icon.sm};
+  height: ${sizes.icon.sm};
+`
+
+const VaultSidebarHeader = () => (
+  <SidebarHeader>
+    <Brand>
+      <BrandBadge>
+        <BrandIcon aria-hidden='true' />
+      </BrandBadge>
+      DevVault
+    </Brand>
+    <Toolbar>
+      <span>Environments</span>
+      <AddButton type='button' aria-label='Add environment' disabled>
+        <AddIcon aria-hidden='true' />
+      </AddButton>
+    </Toolbar>
+    <VaultSearch />
+  </SidebarHeader>
+)
+
+export default VaultSidebarHeader

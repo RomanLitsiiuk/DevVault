@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import App from './app/App'
 
 declare global {
   interface Window {
@@ -12,10 +13,6 @@ const root = document.getElementById('root')
 
 if (!root) throw new Error('Renderer root is missing')
 
-createRoot(root).render(
-  <main>
-    <h1>DevVault</h1>
-  </main>
-)
+createRoot(root).render(<App />)
 
 window.bridge?.startWorker('/workers/main.js').catch(console.error)

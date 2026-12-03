@@ -8,5 +8,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["renderer/**/*.tsx", "vite.config.mts"]
+  "include": ["renderer/src", "vite.config.mts"]
 }
