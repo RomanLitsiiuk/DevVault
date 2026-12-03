@@ -1,10 +1,13 @@
-const Autopass = require('autopass')
-const Corestore = require('corestore')
-
 const environmentTypes = require('../shared/environment-types.json')
+const createVaultSession = require('./vaultSession')
 
 const recordPrefix = 'environment:'
 const entryIdPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
+
+async function getInvitationId(vault) {
+  const record = await vault.base.view.findOne('@autopass/invite', {})
+  return record ? record.id.toString('hex') : null
+}
 
 function isEnvironmentDraft(draft) {
   if (
@@ -44,14 +47,26 @@ function matchesDraft(saved, { name, label, variables, type = 'custom' }) {
   )
 }
 
-module.exports = function createVault(directory) {
-  const store = new Corestore(directory)
-  const vault = new Autopass(store, { replicate: false })
+module.exports = function createVault(directory, options) {
+  const session = createVaultSession(directory, options)
   let pendingWrite = Promise.resolve()
+  let pendingInvitation = Promise.resolve()
 
   function queueWrite(write) {
+    if (session.joining) return Promise.reject(new Error('Pairing is in progress'))
+
     const result = pendingWrite.then(write)
     pendingWrite = result.catch(() => {})
+    return result
+  }
+
+  function queueInvitation(action) {
+    const result = pendingInvitation.then(async () => {
+      if (session.joining) throw new Error('Pairing is in progress')
+
+      return action(await session.get())
+    })
+    pendingInvitation = result.catch(() => {})
     return result
   }
 
@@ -60,7 +75,7 @@ module.exports = function createVault(directory) {
       throw new Error('Invalid environment draft')
     }
 
-    await vault.ready()
+    const vault = await session.get()
 
     const key = recordPrefix + id
     const { name, label, variables, type = 'custom' } = draft
@@ -91,7 +106,7 @@ module.exports = function createVault(directory) {
       throw new Error('Invalid environment update')
     }
 
-    await vault.ready()
+    const vault = await session.get()
 
     const key = recordPrefix + id
     const existing = await vault.get(key)
@@ -116,23 +131,35 @@ module.exports = function createVault(directory) {
       throw new Error('Invalid environment ID')
     }
 
-    await vault.ready()
+    const vault = await session.get()
 
     const key = recordPrefix + id
     if (await vault.get(key)) await vault.remove(key)
   }
 
+  async function list() {
+    const vault = await session.get()
+    const entries = []
+
+    for await (const { key, value } of vault.list()) {
+      if (!key.startsWith(recordPrefix)) continue
+
+      const { name, label, type = 'custom', createdAt = null } = JSON.parse(value)
+
+      entries.push({ id: key.slice(recordPrefix.length), name, label, type, createdAt })
+    }
+
+    return entries
+  }
+
   return {
-    onChanged(listener) {
-      vault.on('update', listener)
-      return () => vault.removeListener('update', listener)
-    },
+    onChanged: session.onChanged,
     async get(id) {
       if (typeof id !== 'string' || !entryIdPattern.test(id)) {
         return null
       }
 
-      await vault.ready()
+      const vault = await session.get()
 
       const record = await vault.get(recordPrefix + id)
 
@@ -151,30 +178,35 @@ module.exports = function createVault(directory) {
 
       return { id, name, label, variables, type, createdAt, updatedAt }
     },
-    async list() {
-      await vault.ready()
-      const entries = []
-
-      for await (const { key, value } of vault.list()) {
-        if (!key.startsWith(recordPrefix)) continue
-
-        const { name, label, type = 'custom', createdAt = null } = JSON.parse(value)
-
-        entries.push({ id: key.slice(recordPrefix.length), name, label, type, createdAt })
-      }
-
-      return entries
-    },
+    list,
     create: (request) => queueWrite(() => create(request)),
     update: (request) => queueWrite(() => update(request)),
     remove: (id) => queueWrite(() => remove(id)),
-    async close() {
-      try {
+    createInvite: () =>
+      queueInvitation(async (vault) => {
+        const code = await vault.createInvite()
+        const id = await getInvitationId(vault)
+        return id ? { id, code } : null
+      }),
+    async hasInvite(id) {
+      return typeof id === 'string' && (await getInvitationId(await session.get())) === id
+    },
+    revokeInvite: (id) =>
+      queueInvitation(async (vault) => {
+        if (typeof id !== 'string' || (await getInvitationId(vault)) !== id) return false
+
+        await vault.deleteInvite()
+        return true
+      }),
+    join: (request) =>
+      session.join(request, async () => {
         await pendingWrite
-        await vault.close()
-      } finally {
-        await store.close()
-      }
+        return (await list()).length === 0
+      }),
+    cancelJoin: session.cancelJoin,
+    async close() {
+      await pendingWrite
+      await session.close()
     }
   }
 }

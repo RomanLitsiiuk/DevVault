@@ -31,11 +31,9 @@ Apply:
 Seeding / replication:
 
 - Apps join the drive client-only and never seed — run dedicated `pear seed`ers.
-- `store.replicate` is registered **only when updates are enabled**: app data in
-  the worker's corestore won't replicate under the dev default `--no-updates`.
-  When adding app P2P storage, hoist `swarm.on('connection', (c) =>
-store.replicate(c))` out of the updates-gated block and `swarm.join` your app
-  topic separately — only the updater-drive join stays gated behind `updates`.
+- The updater swarm's `store.replicate` listener is registered **only when
+  updates are enabled**. Autopass owns the vault's separate Corestore and swarm,
+  so vault pairing and replication also run with `--no-updates`.
 
 Surface the template doesn't use (see the `pear-runtime` / `pear-runtime-updater`
 READMEs): updater opts `delay` (rollout cap; `0` = instant, good for tests),

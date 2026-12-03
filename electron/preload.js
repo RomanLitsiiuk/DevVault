@@ -50,3 +50,11 @@ contextBridge.exposeInMainWorld('vault', {
     return () => ipcRenderer.removeListener('vault:changed', notify)
   }
 })
+
+contextBridge.exposeInMainWorld('devices', {
+  createInvite: () => ipcRenderer.invoke('vault:create-invite'),
+  hasInvite: (inviteId) => ipcRenderer.invoke('vault:has-invite', inviteId),
+  revokeInvite: (inviteId) => ipcRenderer.invoke('vault:revoke-invite', inviteId),
+  join: (request) => ipcRenderer.invoke('vault:join', request),
+  cancelJoin: (attemptId) => ipcRenderer.invoke('vault:cancel-join', attemptId)
+})

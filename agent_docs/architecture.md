@@ -49,6 +49,17 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   Export checks that Node's dotenv parser reads back every saved value. The
   Mac App Store build writes directly to the selected file because the sandbox
   grants access to that file.
+  Device pairing uses the same request/reply transport through `window.devices`.
+  Invitation discovery runs separately from local writes. The worker checks
+  the Autopass invitation record by ID so the dialog can discard used codes
+  on the regular vault update event.
+  The worker allows 60 seconds to connect and prepare the joined vault. The
+  IPC bridge allows 70 seconds for the join reply. Stopping a local join uses
+  a separate request, and the worker declines it once Autopass has accepted the invitation.
+  The worker accepts a join only from an empty local vault. It pairs in a new
+  Corestore namespace and records the active namespace once pairing succeeds.
+  Startup reopens that namespace, and the renderer refreshes on the normal
+  `vault:changed` notification when the active vault changes.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
 - Worker logs, exit notifications, and unsolicited frames such as `vault:changed`
@@ -57,7 +68,7 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
 - Per-platform storage dir is chosen in `getWorker()` (dev:
   `<tmpdir>/pear/HelloPear`). Inside: `pear-runtime/corestore`,
   `pear-runtime/next/<length>.<fork>/` (wiped on every updates-enabled launch),
-  `app-storage/vault/` (a separate Corestore for local Autopass entries). List
+  `app-storage/vault/` (a separate Corestore for Autopass entries and pairing state). List
   responses contain entry IDs, names, labels, types, and creation timestamps. Variable values stay in the
   worker during listing. A get response carries the variables for one entry
   through the calling IPC invocation.

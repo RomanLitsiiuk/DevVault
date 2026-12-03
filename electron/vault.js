@@ -5,14 +5,14 @@ const exportEnvironment = require('./exportEnvironment')
 
 const responsePrefix = 'vault:response '
 
-function requestVault(pipe, action, payload) {
+function requestVault(pipe, action, payload, timeoutMs = 10_000) {
   const id = randomUUID()
   const request = 'vault:request ' + JSON.stringify({ id, action, payload })
 
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
       finish(new Error('The vault did not respond. Check the environment list before retrying.'))
-    }, 10000)
+    }, timeoutMs)
 
     function finish(error, value) {
       clearTimeout(timeout)
@@ -89,4 +89,18 @@ module.exports = function registerVaultIPC(getPipe) {
       throw new Error('Could not export the environment.')
     }
   })
+
+  ipcMain.handle('vault:create-invite', () => requestVault(getPipe(), 'create-invite'))
+  ipcMain.handle('vault:has-invite', (_event, inviteId) =>
+    requestVault(getPipe(), 'has-invite', inviteId)
+  )
+  ipcMain.handle('vault:revoke-invite', (_event, inviteId) =>
+    requestVault(getPipe(), 'revoke-invite', inviteId)
+  )
+  ipcMain.handle('vault:join', (_event, request) =>
+    requestVault(getPipe(), 'join', request, 70_000)
+  )
+  ipcMain.handle('vault:cancel-join', (_event, attemptId) =>
+    requestVault(getPipe(), 'cancel-join', attemptId)
+  )
 }

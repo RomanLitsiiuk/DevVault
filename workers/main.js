@@ -92,6 +92,16 @@ pipe.on('data', async (data) => {
         value = await vault.update(payload)
       } else if (action === 'delete') {
         await vault.remove(payload)
+      } else if (action === 'create-invite') {
+        value = await vault.createInvite()
+      } else if (action === 'has-invite') {
+        value = await vault.hasInvite(payload)
+      } else if (action === 'revoke-invite') {
+        value = await vault.revokeInvite(payload)
+      } else if (action === 'join') {
+        value = await vault.join(payload)
+      } else if (action === 'cancel-join') {
+        value = vault.cancelJoin(payload)
       } else {
         throw new Error('Unknown vault action')
       }
