@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useId, useRef, useState } from 'react'
+import { useId, useRef } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
+import { useBlocker } from 'react-router-dom'
 import styled from 'styled-components'
 
 import { Button, Input } from '../../../../shared/components'
@@ -13,6 +14,20 @@ const Form = styled.form`
   flex-direction: column;
   gap: ${spacing.l};
   width: 100%;
+`
+
+const Fields = styled.fieldset`
+  display: grid;
+  min-width: 0;
+  gap: ${spacing.l};
+  margin: 0;
+  padding: 0;
+  border: 0;
+`
+
+const SubmissionError = styled.p`
+  margin: 0;
+  color: ${colors.feedback.error.foreground};
 `
 
 const Field = styled.div`
@@ -61,21 +76,31 @@ const emptyDraft: EnvironmentDraft = { name: '', label: '', variables: [] }
 type Props = {
   initialValues?: EnvironmentDraft
   onCancel: () => void
+  onSubmit: (draft: EnvironmentDraft) => Promise<string | undefined>
+  onSaved: (id: string) => void
+  submitError?: string
 }
 
-const EnvironmentForm = ({ initialValues = emptyDraft, onCancel }: Props) => {
+const EnvironmentForm = ({
+  initialValues = emptyDraft,
+  onCancel,
+  onSubmit,
+  onSaved,
+  submitError
+}: Props) => {
   const formId = useId()
 
   const cancelButtonRef = useRef<HTMLButtonElement>(null)
 
-  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const allowNavigation = useRef(false)
 
   const {
     control,
+    handleSubmit,
     register,
     reset,
     trigger,
-    formState: { dirtyFields, errors, isDirty }
+    formState: { dirtyFields, errors, isDirty, isSubmitted, isSubmitting }
   } = useForm({
     defaultValues: initialValues,
     resolver: zodResolver(environmentFormSchema),
@@ -84,14 +109,15 @@ const EnvironmentForm = ({ initialValues = emptyDraft, onCancel }: Props) => {
 
   const { fields, append, remove } = useFieldArray({ control, name: 'variables' })
 
-  const cancel = () => {
-    if (isDirty) {
-      setConfirmDiscard(true)
-      return
-    }
+  const blocker = useBlocker(() => !allowNavigation.current && isDirty)
 
-    onCancel()
-  }
+  const save = handleSubmit(async (draft) => {
+    const id = await onSubmit(draft)
+    if (!id) return
+
+    allowNavigation.current = true
+    onSaved(id)
+  })
 
   const resetDraft = () => {
     reset()
@@ -99,72 +125,78 @@ const EnvironmentForm = ({ initialValues = emptyDraft, onCancel }: Props) => {
   }
 
   return (
-    <Form onSubmit={(event) => event.preventDefault()} noValidate>
-      <Field>
-        <label htmlFor={`${formId}-name`}>Environment name</label>
-        <Input
-          {...register('name', { onChange: () => trigger('name') })}
-          id={`${formId}-name`}
-          placeholder='e.g. Website'
-          autoFocus
-          error={errors.name?.message}
-        />
-      </Field>
-      <Field>
-        <label htmlFor={`${formId}-label`}>Environment label (optional)</label>
-        <Input
-          {...register('label')}
-          id={`${formId}-label`}
-          placeholder='Development, Staging, Production…'
-        />
-      </Field>
-      <Variables aria-labelledby={`${formId}-variables`}>
-        <VariablesHeader>
-          <VariablesTitle id={`${formId}-variables`}>Variables</VariablesTitle>
-          <Button type='button' onClick={() => append({ name: '', value: '' })}>
-            Add variable
-          </Button>
-        </VariablesHeader>
-        {fields.map((field, index) => (
-          <VariableField
-            key={field.id}
-            index={index}
-            nameField={register(`variables.${index}.name`, {
-              onChange: () => trigger('variables')
-            })}
-            valueField={register(`variables.${index}.value`)}
-            error={
-              dirtyFields.variables?.[index]?.name
-                ? errors.variables?.[index]?.name?.message
-                : undefined
-            }
-            onRemove={() => {
-              remove(index)
-              void trigger('variables')
-            }}
+    <Form onSubmit={save} noValidate aria-busy={isSubmitting}>
+      <Fields disabled={isSubmitting}>
+        <Field>
+          <label htmlFor={`${formId}-name`}>Environment name</label>
+          <Input
+            {...register('name', { onChange: () => trigger('name') })}
+            id={`${formId}-name`}
+            placeholder='e.g. Website'
+            autoFocus
+            error={errors.name?.message}
           />
-        ))}
-      </Variables>
+        </Field>
+        <Field>
+          <label htmlFor={`${formId}-label`}>Environment label (optional)</label>
+          <Input
+            {...register('label')}
+            id={`${formId}-label`}
+            placeholder='Development, Staging, Production…'
+          />
+        </Field>
+        <Variables aria-labelledby={`${formId}-variables`}>
+          <VariablesHeader>
+            <VariablesTitle id={`${formId}-variables`}>Variables</VariablesTitle>
+            <Button type='button' onClick={() => append({ name: '', value: '' })}>
+              Add variable
+            </Button>
+          </VariablesHeader>
+          {fields.map((field, index) => (
+            <VariableField
+              key={field.id}
+              index={index}
+              nameField={register(`variables.${index}.name`, {
+                onChange: () => trigger('variables')
+              })}
+              valueField={register(`variables.${index}.value`)}
+              error={
+                isSubmitted || dirtyFields.variables?.[index]?.name
+                  ? errors.variables?.[index]?.name?.message
+                  : undefined
+              }
+              onRemove={() => {
+                remove(index)
+                void trigger('variables')
+              }}
+            />
+          ))}
+        </Variables>
+      </Fields>
+      {submitError && <SubmissionError role='alert'>{submitError}</SubmissionError>}
       <Footer>
-        {confirmDiscard ? (
+        {blocker.state === 'blocked' ? (
           <>
             <span role='status'>Discard unsaved changes?</span>
-            <Button type='button' onClick={() => setConfirmDiscard(false)}>
+            <Button type='button' onClick={blocker.reset}>
               Keep editing
             </Button>
-            <Button type='button' onClick={onCancel}>
+            <Button type='button' onClick={blocker.proceed} disabled={isSubmitting}>
               Discard changes
             </Button>
           </>
         ) : (
           <>
             {isDirty && (
-              <Button type='button' onClick={resetDraft}>
+              <Button type='button' onClick={resetDraft} disabled={isSubmitting}>
                 Reset
               </Button>
             )}
-            <Button ref={cancelButtonRef} type='button' onClick={cancel}>
+            <Button ref={cancelButtonRef} type='button' onClick={onCancel} disabled={isSubmitting}>
               Cancel
+            </Button>
+            <Button type='submit' disabled={isSubmitting}>
+              {isSubmitting ? 'Creating…' : 'Create'}
             </Button>
           </>
         )}

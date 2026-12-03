@@ -67,7 +67,12 @@ const AddIcon = styled(Plus)`
   height: ${sizes.icon.sm};
 `
 
-const VaultSidebarHeader = () => {
+type Props = {
+  search: string
+  onSearchChange: (value: string) => void
+}
+
+const VaultSidebarHeader = ({ search, onSearchChange }: Props) => {
   const navigate = useNavigate()
   const isCreating = useMatch('/vault/new') !== null
 
@@ -94,7 +99,7 @@ const VaultSidebarHeader = () => {
           <AddIcon aria-hidden='true' />
         </AddButton>
       </Toolbar>
-      <VaultSearch />
+      <VaultSearch query={search} onQueryChange={onSearchChange} />
     </SidebarHeader>
   )
 }

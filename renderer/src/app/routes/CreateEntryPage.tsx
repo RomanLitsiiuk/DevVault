@@ -2,6 +2,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import styled from 'styled-components'
 
 import { EnvironmentForm } from '../../features/environments/components'
+import type { EnvironmentDraft } from '../../features/environments/components/EnvironmentForm/environmentFormSchema'
+import { useCreateEnvironment } from '../../features/vault/api/mutations'
 import { spacing, typography } from '../../styles'
 
 const Page = styled.section`
@@ -22,6 +24,17 @@ const CreateEntryPage = () => {
   const { state } = useLocation()
   const navigate = useNavigate()
 
+  const createEnvironment = useCreateEnvironment()
+
+  const submit = async (draft: EnvironmentDraft) => {
+    try {
+      const entry = await createEnvironment.mutateAsync(draft)
+      return entry.id
+    } catch {
+      return undefined
+    }
+  }
+
   const cancel = () => {
     if (state?.returnToPrevious === true) {
       void navigate(-1)
@@ -34,7 +47,16 @@ const CreateEntryPage = () => {
   return (
     <Page>
       <Title>Create environment</Title>
-      <EnvironmentForm onCancel={cancel} />
+      <EnvironmentForm
+        onCancel={cancel}
+        onSubmit={submit}
+        onSaved={(id) => void navigate(`/vault/${id}`, { replace: true })}
+        submitError={
+          createEnvironment.isError
+            ? 'Could not confirm the save. Your draft is still here.'
+            : undefined
+        }
+      />
     </Page>
   )
 }

@@ -30,17 +30,20 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
 - Once the worker is in-project it resolves against **this** `package.json`, not the
   package's — so Node builtins it uses need an `imports` entry (see AGENTS.md
   contracts). A missing entry only fails in a packaged build.
-- Pipe protocol = plain UTF-8 strings in FramedStream frames, matched by exact
-  equality. Unknown →worker strings get `console.log`ged; unknown worker→ strings
-  are forwarded to the renderer.
+- OTA messages are plain UTF-8 strings in FramedStream frames. Vault calls use
+  separate `vault:request ` and `vault:response ` prefixes with JSON and a request
+  ID. Main resolves each vault response through the calling IPC invocation.
+  The preload exposes the list and create operations as `window.vault`.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
-- `sendToAll` broadcasts every worker channel to **all** windows; nothing restarts
-  a crashed worker.
+- Worker logs, exit notifications, and OTA messages are broadcast to all windows.
+  A new vault request can start a worker after the previous instance exits.
 - Per-platform storage dir is chosen in `getWorker()` (dev:
   `<tmpdir>/pear/HelloPear`). Inside: `pear-runtime/corestore`,
   `pear-runtime/next/<length>.<fork>/` (wiped on every updates-enabled launch),
-  `app-storage/` (suggested `pear.storage` for app data).
+  `app-storage/vault/` (a separate Corestore for local Autopass entries). List
+  responses contain entry IDs, names, and labels. Variable values stay in the
+  worker during listing.
 - **A stall is usually the network, not the code, and the two look identical.** An
   update that never arrives, or a peer that never connects, most often means this
   machine is unreachable: `pear seed <link> --json` prints `firewalled` and

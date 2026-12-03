@@ -7,6 +7,7 @@ const FramedStream = require('framed-stream')
 const { isMac, isLinux, isWindows } = require('which-runtime')
 const { command, flag } = require('paparam')
 const pkg = require('../package.json')
+const registerVaultIPC = require('./vault')
 const { name, productName, version, upgrade } = pkg
 
 const protocol = name
@@ -109,7 +110,9 @@ function getWorker(specifier) {
     sendToAll('pear:worker:stderr:' + specifier, data)
   }
   function sendWorkerIPC(data) {
-    sendToAll('pear:worker:ipc:' + specifier, data)
+    if (!data.toString().startsWith('vault:response ')) {
+      sendToAll('pear:worker:ipc:' + specifier, data)
+    }
   }
   function onBeforeQuit() {
     pipe.destroy()
@@ -133,6 +136,8 @@ function getWorker(specifier) {
   app.on('before-quit', onBeforeQuit)
   return pipe
 }
+
+registerVaultIPC(() => getWorker(mainWorkerSpecifier))
 
 async function createWindow() {
   const win = new BrowserWindow({

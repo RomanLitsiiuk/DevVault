@@ -36,3 +36,8 @@ contextBridge.exposeInMainWorld('bridge', {
     return ipcRenderer.invoke('pear:worker:writeIPC:' + specifier, data)
   }
 })
+
+contextBridge.exposeInMainWorld('vault', {
+  listEnvironments: () => ipcRenderer.invoke('vault:list'),
+  createEnvironment: (draft) => ipcRenderer.invoke('vault:create', draft)
+})

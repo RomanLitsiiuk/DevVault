@@ -9,6 +9,8 @@ const path = require('bare-path')
 const dir = require('bare-storage')
 const { isBareKit } = require('which-runtime')
 
+const createVault = require('./vault')
+
 // mobile doesn't have the executable path (argv[0])
 // and the worker entry path (argv[1]) in the workers argv‘s
 // ... to reuse the same worker in all platforms this logic is needed
@@ -25,6 +27,7 @@ const updaterConfig = {
 
 const pipe = new FramedStream(Bare.IPC)
 const store = new Corestore(path.join(updaterConfig.dir, 'pear-runtime', 'corestore'))
+const vault = createVault(path.join(updaterConfig.dir, 'app-storage', 'vault'))
 const swarm = new Hyperswarm()
 const pear = new PearRuntime({ ...updaterConfig, swarm, store })
 
@@ -49,6 +52,7 @@ pear.updater.on('updated', () => pipe.write('updated'))
 pear.on('minver-required', () => pipe.write('minver-required')) // for mobile store update notification
 
 goodbye(async () => {
+  await vault.close()
   await swarm.destroy()
   await pear.close()
   await store.close()
@@ -56,6 +60,37 @@ goodbye(async () => {
 
 pipe.on('data', async (data) => {
   const message = data.toString()
+  if (message.startsWith('vault:request ')) {
+    let request
+    try {
+      request = JSON.parse(message.slice('vault:request '.length))
+    } catch {
+      return
+    }
+
+    const { id, action, draft } = request
+    if (typeof id !== 'string') return
+
+    let response
+    try {
+      let value
+  
+      if (action === 'list') {
+        value = await vault.list()
+      } else if (action === 'create') {
+        value = await vault.create(id, draft)
+      } else {
+        throw new Error('Unknown vault action')
+      }
+
+      response = { id, ok: true, value }
+    } catch {
+      response = { id, ok: false }
+    }
+    pipe.write('vault:response ' + JSON.stringify(response))
+    return
+  }
+
   if (message !== 'pear:applyUpdate') {
     pipe.write('unknown-message ' + message)
     return

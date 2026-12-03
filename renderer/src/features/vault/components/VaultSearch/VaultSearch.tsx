@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import styled from 'styled-components'
 
 import { Input } from '../../../../shared/components'
@@ -39,12 +39,16 @@ const ClearButton = styled.button`
   }
 `
 
-const VaultSearch = () => {
-  const [query, setQuery] = useState('')
+type Props = {
+  query: string
+  onQueryChange: (value: string) => void
+}
+
+const VaultSearch = ({ query, onQueryChange }: Props) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const clearSearch = () => {
-    setQuery('')
+    onQueryChange('')
     inputRef.current?.focus()
   }
 
@@ -57,7 +61,7 @@ const VaultSearch = () => {
         placeholder='Search vault…'
         leadingIcon={<Search size={sizes.icon.sm} />}
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => onQueryChange(event.target.value)}
       />
       {query && (
         <ClearButton type='button' aria-label='Clear search' onClick={clearSearch}>
