@@ -42,6 +42,8 @@ For renderer HMR, run `npm run dev:renderer` and launch Electron with
   Autopass `update` events emit a separate `vault:changed` frame without entry data.
   Main forwards it on a dedicated IPC channel, and `window.vault.onChanged`
   subscribes with a callback and returns a cleanup function.
+  The renderer's query provider uses one subscription to refresh active vault
+  queries, including list and entry details.
 - `pear:applyUpdate` is hardwired to `'/workers/main.js'`, lazily respawns a dead
   worker, and its promise has no reject/timeout — any failure = renderer hangs.
 - Worker logs, exit notifications, and unsolicited frames such as `vault:changed`

@@ -2,6 +2,8 @@ import { queryOptions, useQuery } from '@tanstack/react-query'
 
 import { vaultApi, type EnvironmentSummary } from './api'
 
+export const vaultQueryKey = ['vault'] as const
+
 const sortEnvironments = (entries: EnvironmentSummary[]) =>
   [...entries].sort(
     (left, right) =>
@@ -9,7 +11,7 @@ const sortEnvironments = (entries: EnvironmentSummary[]) =>
   )
 
 export const environmentsQuery = queryOptions({
-  queryKey: ['vault', 'environments'],
+  queryKey: [...vaultQueryKey, 'environments'],
   queryFn: vaultApi.listEnvironments,
   select: sortEnvironments,
   staleTime: 30_000,
@@ -21,7 +23,7 @@ export const useEnvironments = () => useQuery(environmentsQuery)
 
 export const environmentQuery = (entryId: string | undefined) =>
   queryOptions({
-    queryKey: ['vault', 'environment', entryId],
+    queryKey: [...vaultQueryKey, 'environment', entryId],
     queryFn: () => (entryId ? vaultApi.getEnvironment(entryId) : null),
     gcTime: 0,
     networkMode: 'always',
